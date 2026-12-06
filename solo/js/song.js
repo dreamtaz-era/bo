@@ -155,7 +155,7 @@ const NOV = [
     'green2',
     'amazing2',
     'minuet',
-                'riff',
+    'riff',
     'pulse',
   ],
   okSong = s => inst !== 'chant' || !(NOV.includes(s.id) || s.full); // pièces pour piano, pas pour la voix

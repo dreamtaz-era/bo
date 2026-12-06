@@ -22,6 +22,7 @@ function go(v) {
   ['home', 'setup', 'play', 'quiz'].forEach(s => ($(s).hidden = s !== v));
   hide('res');
   if (v !== 'play') stopAll();
+  applyLayout();
   if (v === 'home') home();
   if (v === 'setup') setup();
   scrollTo(0, 0);
@@ -145,6 +146,8 @@ function home() {
     .forEach(x => x.setAttribute('aria-selected', x.dataset.tab === tab));
   $('tabPath').hidden = tab !== 'path';
   $('tabSolf').hidden = tab !== 'solf';
+  $('tabExo').hidden = tab !== 'exo';
+  if (tab === 'exo') exoView();
   $('tabSongs').hidden = tab !== 'songs';
   $('tabTools').hidden = tab !== 'tools';
   if (tab === 'tools') {
@@ -158,7 +161,7 @@ function home() {
 }
 function setup() {
   const s = ALL()[song];
-  if (s.les) {
+  if (s.les || s.exo) {
     hands = s.hands;
     inst = s.inst;
     if (s.rl && setup.last !== s.id) {
@@ -182,7 +185,7 @@ function setup() {
   }
   {
     const pc = $('plancard');
-    pc.hidden = !!(s.les || s.rev);
+    pc.hidden = !!(s.les || s.rev || s.exo);
     if (!pc.hidden) {
       const P = planFor(s),
         D = planDone(s);
@@ -198,12 +201,14 @@ function setup() {
   $('st').textContent = title(s);
   $('ss').textContent = s.les
     ? `${INST[s.inst].n} · Unité ${s.u + 1} · Leçon ${s.n}${s.inst === 'piano' ? ' · ' + HANDS[s.hands] : ''}`
-    : `${s.c} · ${INST[inst].n}${s.ts ? ' · mesure à ' + s.ts : ''}`;
+    : s.exo
+      ? `Exercice · ${s.c}${s.inst === 'piano' ? ' · ' + HANDS[s.hands] : ''}`
+      : `${s.c} · ${INST[inst].n}${s.ts ? ' · mesure à ' + s.ts : ''}`;
   $('lesTip').hidden = !s.d;
   if (s.d)
     $('lesTip').innerHTML =
       `<b>Le conseil du prof</b><p>${s.d}</p>${s.rf || s.lf ? '<p class="small">Les chiffres sur les notes qui tombent indiquent le doigt à utiliser : 1 = pouce, 2 = index, 3 = majeur, 4 = annulaire, 5 = auriculaire.</p>' : ''}`;
-  $('handsSec').hidden = !isPiano() || !!s.les || !!s.rev;
+  $('handsSec').hidden = !isPiano() || !!s.les || !!s.rev || !!s.exo;
   $('fname').textContent = isPiano()
     ? 'Notes qui tombent'
     : inst === 'chant'
@@ -277,4 +282,26 @@ function pathView(key = inst, el = 'path') {
     h += '</div></div>';
   });
   $(el).innerHTML = h;
+}
+
+/* ---------- exercices ---------- */
+const EXLV = ['', 'Débutant', 'Intermédiaire', 'Avancé'];
+function exoView() {
+  const L = EXO.filter(x => x.inst === inst),
+    nx = L.find(x => songStars(x) < 2),
+    done = L.filter(x => songStars(x) >= 2).length;
+  let h = `<div class="pathtop"><b>Exercices de ${INST[inst].n.toLowerCase()} : ${done} réussi${done > 1 ? 's' : ''} sur ${L.length}</b><span class="small">Quelques minutes chaque jour avant tes morceaux. Un exercice est réussi avec 2 étoiles : refais-le ensuite au niveau Pro, en montant le tempo.</span></div>`;
+  EXCAT[inst].forEach((c, ci) => {
+    const xs = L.filter(x => x.cat === ci),
+      ok = xs.filter(x => songStars(x) >= 2).length;
+    h += `<h3 class="exh">${c.t}<small>${ok}/${xs.length}</small></h3><p class="small exd">${c.d}</p><ul class="pl">`;
+    h += xs
+      .map((x, k) => {
+        const st = songStars(x);
+        return `<li class="l${x.l + 1}"><button class="song" data-s="${exoIdx(x.g)}"><span class="badge">${k + 1}</span><span><b>${x.t}${x === nx ? '<span class="tagn">Suivant</span>' : ''}</b><span class="meta">${inst === 'piano' ? HANDS[x.hands] + ' · ' : ''}${EXLV[x.l]}</span></span><span class="stars" aria-label="${Math.max(0, st)} étoiles sur 3">${[1, 2, 3].map(n => STAR(st >= n)).join('')}</span></button></li>`;
+      })
+      .join('');
+    h += '</ul>';
+  });
+  $('exolist').innerHTML = h;
 }

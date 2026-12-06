@@ -5,6 +5,7 @@ function load() {
   stopAll();
   document.body.dataset.inst = inst;
   steps = build();
+  document.body.classList.toggle('stf', hasStaff());
   let wa = 0,
     wb = 1e9;
   if (LOOP.on && steps.length) {
@@ -534,6 +535,18 @@ function finish() {
       : 'Encore ' + (GOAL - p.dxp) + ' XP pour ton objectif du jour.';
   const nl = $('nextl');
   nl.hidden = true;
+  if (s.exo) {
+    const L = EXO.filter(x => x.inst === s.inst),
+      nx = L[L.indexOf(s) + 1];
+    if (stars >= 2 && nx) {
+      nl.hidden = false;
+      nl.dataset.s = exoIdx(nx.g);
+      t = '<strong>Exercice réussi.</strong> ' + t;
+    } else if (stars < 2)
+      t =
+        '<strong>Vise 2 étoiles : refais-le plus lentement, la précision avant la vitesse.</strong> ' +
+        t;
+  }
   if (s.les) {
     const C = COURSE[s.inst],
       nx = C.l[s.n];
@@ -573,7 +586,7 @@ function finish() {
       t = '<strong>Tu as terminé tout le plan de ce morceau. Bravo !</strong> ' + t;
   } else {
     delete nl.dataset.stage;
-    nl.textContent = 'Leçon suivante';
+    nl.textContent = s.exo ? 'Exercice suivant' : 'Leçon suivante';
   }
   $('prof').innerHTML = t;
   {

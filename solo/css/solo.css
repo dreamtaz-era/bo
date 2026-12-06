@@ -314,7 +314,7 @@ label:focus-within {
 }
 .seg2 {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
   padding: 5px;
   border-radius: 18px;
@@ -323,8 +323,27 @@ label:focus-within {
 }
 .seg2 button {
   border-radius: 14px;
-  font-size: 14px;
-  padding: 0 2px;
+  font-size: 13px;
+  padding: 0 1px;
+  letter-spacing: -0.01em;
+}
+/* ---------- Exercices ---------- */
+.exh {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 26px 4px 2px;
+  font-size: 18px;
+}
+.exh small {
+  font-family: Lexend, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.exd {
+  margin: 0 4px 10px;
+  color: var(--mute);
 }
 /* ---------- Parcours : unités et leçons ---------- */
 .pathtop {
@@ -1502,23 +1521,6 @@ body.imm .stage {
     border-radius: 22px 22px 0 0;
   }
 }
-@media (orientation: landscape) and (max-height: 520px) {
-  .stage .msg,
-  .next,
-  #pStaff {
-    display: none;
-  }
-  .pbar {
-    padding-top: 4px;
-    padding-bottom: 4px;
-  }
-  .kb {
-    height: 110px;
-  }
-  .instp.piano {
-    min-height: 0;
-  }
-}
 /* ---------- Résultats ---------- */
 .ov {
   position: fixed;
@@ -2225,13 +2227,6 @@ h3,
 #gnote {
   --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9.5v5h3.5L12 18V6L7.5 9.5z'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-@media (orientation: landscape) and (max-height: 520px) {
-  .ctl .btn {
-    min-height: 44px;
-    flex-direction: row;
-    gap: 6px;
-  }
-}
 /* ---------- Résultats, quiz, profil, outils : finitions ---------- */
 .rcard::before {
   content: '';
@@ -2522,4 +2517,163 @@ h3,
 .stage .big.sm {
   flex-basis: 100%;
   text-align: left;
+}
+/* ---------- jeu en paysage ----------
+   body.lay : mise en page paysage du jeu (téléphone tourné, ou bouton Paysage).
+   body.land : la page est tournée d'un quart de tour, pour jouer en paysage même si la
+   rotation de l'écran est verrouillée. --lw / --lh = largeur et hauteur vues par l'élève. */
+body.land {
+  position: fixed;
+  top: 0;
+  left: var(--vw);
+  width: var(--lw);
+  height: var(--lh);
+  margin: 0;
+  overflow: hidden;
+  transform: rotate(90deg);
+  transform-origin: 0 0;
+}
+body.land.flip {
+  left: 0;
+  top: var(--vh);
+  transform: rotate(-90deg);
+}
+body.lay #play {
+  min-height: 0;
+  height: var(--lh);
+  overflow: hidden auto;
+}
+body.lay[data-inst='piano'] #play {
+  overflow: hidden;
+}
+body.lay #play .wrap {
+  max-width: none;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+body.lay .pbar {
+  padding-top: 6px;
+  padding-bottom: 4px;
+  gap: 8px;
+}
+body.lay .pbar .ib {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+}
+body.lay .pm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  column-gap: 14px;
+  min-height: 0;
+}
+body.lay .stage {
+  grid-area: 1 / 1;
+  padding: 0;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+body.lay .big {
+  font-size: 34px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 45%;
+}
+body.lay .stage {
+  max-height: 64px;
+  overflow: hidden;
+}
+body.lay .hint {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.lay .pm {
+  overflow: hidden;
+}
+body.lay .ctl {
+  grid-area: 1 / 2;
+  margin: 2px 0 4px;
+  align-self: center;
+}
+body.lay .ctl .btn {
+  flex: none;
+  min-height: 40px;
+  flex-direction: row;
+  gap: 6px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+body.lay #pStaff {
+  grid-area: 2 / 1 / 3 / 3;
+  margin: 2px 0 6px;
+  padding: 2px 6px;
+}
+body.lay #staff {
+  max-height: calc(var(--lh) * 0.4);
+}
+body.lay .instp {
+  grid-area: 3 / 1 / 4 / 3;
+  min-height: 0;
+  margin-bottom: 6px;
+}
+body.lay[data-inst='piano'] .instp {
+  overflow: hidden;
+}
+body.lay #view,
+body.lay .kbw {
+  min-height: 0;
+}
+body.lay #roll {
+  min-height: 0;
+  height: 0;
+}
+body.lay.stf #roll {
+  display: none;
+}
+body.lay .kb {
+  height: clamp(84px, calc(var(--lh) * 0.34), 150px);
+}
+body.lay .next,
+body.lay .tip,
+body.lay #vnote,
+body.lay .stage .msg {
+  display: none !important;
+}
+#landb.on {
+  color: var(--spot);
+}
+/* fenêtre de résultats plus compacte en paysage */
+body.lay .ov {
+  padding: 8px;
+}
+body.lay .rcard {
+  width: min(700px, 100%);
+  padding: 12px 16px;
+}
+body.lay .bigstars svg {
+  width: 34px;
+  height: 34px;
+}
+body.lay .rcard h2 {
+  font-size: 22px;
+}
+body.lay .stats {
+  margin: 8px 0;
+}
+body.lay .prof {
+  font-size: 14px;
+  margin: 6px 0 10px;
+}
+body.lay .rbtns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+body.lay .rbtns .btn {
+  min-height: 40px;
+  padding: 6px 8px;
+  font-size: 14px;
 }

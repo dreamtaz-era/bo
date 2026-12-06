@@ -381,7 +381,7 @@ function view() {
     {
       let nw = 0;
       for (let m = lo; m <= hi; m++) if (isW(m)) nw++;
-      const MW = innerWidth > innerHeight ? 36 : 22,
+      const MW = isLay() || innerWidth > innerHeight ? 36 : 22,
         SEM = Math.round((MW * 12) / 7) - 1;
       if (nw > MW) {
         const st0 = steps[Math.min(idx, steps.length - 1)] || steps[0],
@@ -427,7 +427,7 @@ function view() {
       B = [];
     for (let m = a; m <= z; m++) (isW(m) ? W : B).push(m);
     const bw = 60 / W.length;
-    if (W.length > 14 && innerHeight > innerWidth) show('rot');
+    if (W.length > 14 && !isLay() && innerHeight > innerWidth) show('rot');
     v.innerHTML = `<div class="kbw">${hasFing() ? '<canvas id="roll" aria-label="Notes qui tombent"></canvas>' : ''}<div class="kb" id="kb">${W.map(m => `<button class="wk" data-m="${m}" aria-label="${nm(m)}${oc(m)}">${lvl === 'easy' && W.length <= 15 ? nm(m) : m % 12 === 0 ? 'Do' : ''}</button>`).join('')}${B.map(
       m => {
         const w = W.filter(x => x < m).length;

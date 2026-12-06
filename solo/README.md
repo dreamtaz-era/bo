@@ -25,6 +25,7 @@ js/                 scripts chargés dans cet ordre, ils partagent la même port
   data/songs.js     morceaux (mélodie, main gauche, mesure)
   data/pieces.js    partitions complètes (format compact)
   data/courses.js   cours de chaque instrument, fiches de théorie, quiz
+  data/exercises.js exercices de technique (onglet Exercices)
   icons.js          icônes SVG
   state.js          instruments et état de l'appli
   song.js           construction des étapes à jouer, doigtés, positions
@@ -36,7 +37,7 @@ js/                 scripts chargés dans cet ordre, ils partagent la même port
   voice.js          chant : courbe de la voix
   midi.js           import de fichiers MIDI
   quiz.js           quiz de théorie et de solfège
-  tools.js          accordeur, métronome, réglages, plein écran
+  tools.js          accordeur, métronome, réglages, plein écran, mode paysage
   progress.js       XP, série, étoiles, notes faibles, révisions, badges, pas à pas
   day.js            séance du jour
   shop.js           diamants et boutique

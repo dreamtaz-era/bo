@@ -124,6 +124,7 @@ const ACTIONS = [
   ['#mstart', () => metToggle()],
   ['#mtap', () => metTap()],
   ['#imm', () => immToggle()],
+  ['#landb', () => landToggle()],
   ['tun', () => (tunerView(), show('tunov'))],
   [
     '#tclose',
@@ -245,16 +246,14 @@ $('file').addEventListener('change', async e => {
 
 /* rotation de l'écran : on redessine le clavier, on conseille le paysage si besoin */
 addEventListener('resize', () => {
-  if ($('play').hidden || !isPiano()) return;
-  if (KBW) {
-    clearTimeout(view.rt);
-    view.rt = setTimeout(() => {
-      view();
-      stage();
-    }, 250);
+  if ($('play').hidden) return;
+  const was = isLay();
+  applyLayout();
+  if (was !== isLay() || (isPiano() && KBW)) relayout();
+  if (isPiano()) {
+    const W = $('view').querySelectorAll('.wk').length;
+    $('rot').hidden = !(W > 14 && !isLay() && innerHeight > innerWidth);
   }
-  const W = $('view').querySelectorAll('.wk').length;
-  $('rot').hidden = !(W > 14 && innerHeight > innerWidth);
 });
 
 home();

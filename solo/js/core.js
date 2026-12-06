@@ -67,6 +67,8 @@ const toM = n => {
   const acc = r[2] === '#' ? 1 : r[2] === 'b' ? -1 : 0;
   return 12 * (+r[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[r[1]] + acc;
 };
+/* durée « 1/3 » (triolet) ou « .5 » */
+const num = x => (x.includes('/') ? x.split('/').reduce((a, b) => a / b) : +x);
 /* "C4+E4:2" → { ms: [60, 64], fl: [false, false], d: 2 } (fl = écrite en bémol) */
 const parse = s =>
   s
@@ -75,7 +77,7 @@ const parse = s =>
     .map(t => {
       const [n, d] = t.split(':');
       const ns = n === 'R' ? [] : n.split('+');
-      return { ms: ns.map(toM), fl: ns.map(x => /^[A-G]b\d$/.test(x)), d: +(d || 1) };
+      return { ms: ns.map(toM), fl: ns.map(x => /^[A-G]b\d$/.test(x)), d: num(d || '1') };
     });
 const durS = s => parse(s).reduce((a, n) => a + n.d, 0);
 /* transpose de k demi-tons */

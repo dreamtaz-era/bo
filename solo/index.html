@@ -82,11 +82,13 @@
         <div class="seg2" role="tablist">
           <button role="tab" data-tab="path">Parcours</button>
           <button role="tab" data-tab="solf">Solfège</button>
+          <button role="tab" data-tab="exo">Exercices</button>
           <button role="tab" data-tab="songs">Morceaux</button>
           <button role="tab" data-tab="tools">Outils</button>
         </div>
         <div id="tabPath"><div id="path"></div></div>
         <div id="tabSolf"><div id="solfpath"></div></div>
+        <div id="tabExo"><div id="exolist"></div></div>
         <div id="tabSongs">
           <h2 class="sec">Playlist</h2>
           <ul class="pl" id="pl"></ul>
@@ -478,6 +480,35 @@
             />
           </svg>
         </button>
+        <button class="ib" id="landb" aria-label="Mode paysage">
+          <svg width="22" height="22" viewBox="0 0 24 24">
+            <rect
+              x="3"
+              y="7"
+              width="18"
+              height="11"
+              rx="2.5"
+              stroke="currentColor"
+              stroke-width="2.2"
+              fill="none"
+            />
+            <path
+              d="M7 3.5h6a4 4 0 014 4"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+              stroke-linecap="round"
+            />
+            <path
+              d="M15.5 5.5l1.5 2 2-1.5"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
         <button class="ib" id="imm" aria-label="Mode plein écran">
           <svg width="20" height="20" viewBox="0 0 24 24">
             <path
@@ -507,7 +538,9 @@
         <div class="next" id="next"></div>
         <div class="ctl" id="ctl"></div>
         <section class="card" id="pStaff"><svg id="staff" role="img" aria-label="Partition"></svg></section>
-        <p class="tip" id="rot" hidden>Astuce : tourne ton téléphone pour un clavier plus grand.</p>
+        <p class="tip" id="rot" hidden>
+          Astuce : appuie sur le bouton paysage en haut, ou tourne ton téléphone, pour un clavier plus grand.
+        </p>
 
         <section class="instp" id="pFing">
           <div id="view"></div>
@@ -557,6 +590,7 @@
     <script src="js/data/songs.js"></script>
     <script src="js/data/pieces.js"></script>
     <script src="js/data/courses.js"></script>
+    <script src="js/data/exercises.js"></script>
     <script src="js/icons.js"></script>
     <script src="js/state.js"></script>
     <script src="js/song.js"></script>

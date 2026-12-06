@@ -219,3 +219,57 @@ function immToggle() {
   } catch (e) {}
   setTimeout(staff, 50);
 }
+
+/* ---------- mode paysage ----------
+   set.land : 0 portrait, 1 paysage, 2 paysage inversé. Sur Android on verrouille vraiment
+   l'écran en paysage ; sur iPhone (pas de verrouillage possible) on tourne la page elle-même,
+   ce qui marche aussi quand la rotation de l'écran est bloquée. */
+const LAND_MQ = matchMedia('(orientation: landscape) and (max-height: 520px)');
+const isLay = () => document.body.classList.contains('lay');
+function applyLayout() {
+  const B = document.body,
+    play = !$('play').hidden,
+    rot = play && !!set.land && innerHeight > innerWidth;
+  B.classList.toggle('lay', play && (rot || LAND_MQ.matches));
+  B.classList.toggle('land', rot);
+  B.classList.toggle('flip', rot && set.land === 2);
+  B.style.setProperty('--vw', innerWidth + 'px');
+  B.style.setProperty('--vh', innerHeight + 'px');
+  B.style.setProperty('--lw', (rot ? innerHeight : innerWidth) + 'px');
+  B.style.setProperty('--lh', (rot ? innerWidth : innerHeight) + 'px');
+  const lb = $('landb');
+  lb.classList.toggle('on', !!set.land);
+  lb.setAttribute('aria-pressed', !!set.land);
+}
+/* redessine le clavier et la partition après un changement de mise en page */
+function relayout() {
+  applyLayout();
+  if ($('play').hidden) return;
+  clearTimeout(relayout.t);
+  relayout.t = setTimeout(() => {
+    view();
+    stage();
+    staff();
+  }, 120);
+}
+async function landToggle() {
+  set.land = ((set.land || 0) + 1) % 3;
+  saveSet();
+  try {
+    if (set.land === 1 && screen.orientation && screen.orientation.lock) {
+      const el = document.documentElement;
+      if (el.requestFullscreen && !document.fullscreenElement) await el.requestFullscreen();
+      await screen.orientation.lock('landscape');
+    } else if (set.land === 0 && screen.orientation && screen.orientation.unlock)
+      screen.orientation.unlock();
+  } catch (e) {}
+  relayout();
+  toast(
+    [
+      'Mode portrait',
+      'Mode paysage : tourne ton téléphone vers la gauche',
+      'Paysage inversé : tourne ton téléphone vers la droite',
+    ][set.land]
+  );
+}
+LAND_MQ.addEventListener('change', relayout);

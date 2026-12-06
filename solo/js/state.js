@@ -1,11 +1,12 @@
 /* Solo — Instruments et état de l'appli (morceau, niveau, mains, partie en cours) */
 const LVN = ['Importé', 'Très facile', 'Facile', 'Moyen', 'Avancé'];
-/* tout ce qui se joue : morceaux, partitions importées, leçons, révision du moment.
+/* tout ce qui se joue : morceaux, partitions importées, leçons, exercices, révision du moment.
    « song » est un index dans cette liste. */
 let IMP = store.get('solo-imp') || [],
   REV = [];
-const ALL = () => SONGS.concat(IMP, LES, REV);
-const lesIdx = g => SONGS.length + IMP.length + g;
+const ALL = () => SONGS.concat(IMP, LES, EXO, REV);
+const lesIdx = g => SONGS.length + IMP.length + g,
+  exoIdx = g => SONGS.length + IMP.length + LES.length + g;
 const title = s => s.t + (s.ex ? ' (extrait)' : '');
 const INST = {
   piano: {
