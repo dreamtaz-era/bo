@@ -94,7 +94,7 @@ button:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-of
     <div><b id="goalT"></b><span id="goalS"></span></div>
   </div>
   <button class="cont" id="cont" hidden><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></span><span><span class="small">Reprendre</span><b id="contT"></b></span><span class="chip" id="contS"></span></button>
-  <div class="seg2" role="tablist"><button role="tab" data-tab="path">Parcours piano</button><button role="tab" data-tab="songs">Morceaux</button></div>
+  <div class="seg2" role="tablist"><button role="tab" data-tab="path">Parcours</button><button role="tab" data-tab="songs">Morceaux</button></div>
   <div id="tabPath"><div id="path"></div></div>
   <div id="tabSongs">
   <h2 class="sec">Ton instrument</h2>
@@ -266,7 +266,7 @@ const SONGS=[
 ];
 
 /* Parcours piano : unités et leçons. rf/lf = numéros de doigts (1 pouce … 5 auriculaire), un par note. ref = morceau de la playlist. */
-const UNITS=[
+const U_PIANO=[
  {t:'Premiers pas',d:'Trouver les notes et placer ses 5 doigts.',c:'#19c37d',c2:'#0f9a60'},
  {t:'Rythme et lecture',d:'Notes longues, notes courtes et petits sauts.',c:'#2f6bff',c2:'#1b4fd6'},
  {t:'Coordination des mains',d:'Faire travailler les deux mains ensemble.',c:'#ff3d8b',c2:'#c4155f'},
@@ -274,7 +274,7 @@ const UNITS=[
  {t:'Gammes et passage du pouce',d:'Sortir de la position de 5 notes.',c:'#8a4dff',c2:'#6a2fe0'},
  {t:'Vers l\'expert',d:'Indépendance des mains, rythmes et dièses.',c:'#ff5a36',c2:'#d9401c'}
 ];
-const LES=[
+const L_PIANO=[
  {u:0,t:'Trouve les Do',hands:'right',s:'C4:2 C5:2 C4:2 C3:2 C4:4',rf:'1 1 1 1 1',d:'Le Do est la touche blanche juste à gauche des groupes de 2 touches noires. Joue-les tous avec le pouce.'},
  {u:0,t:'Do, Ré, Mi',hands:'right',s:'C4 D4 E4:2 E4 D4 C4:2 C4 D4 E4 D4 C4:4',rf:'1 2 3 3 2 1 1 2 3 2 1',d:'Pouce sur le Do, index sur le Ré, majeur sur le Mi. Chaque doigt garde sa touche.'},
  {u:0,t:'Les 5 doigts, main droite',hands:'right',s:'C4 D4 E4 F4 G4:2 G4 F4 E4 D4 C4:2 C4 E4 G4 E4 C4:4',rf:'1 2 3 4 5 5 4 3 2 1 1 3 5 3 1',d:'Un doigt par touche, de Do à Sol. Garde la main ronde, comme si tu tenais une balle.'},
@@ -307,11 +307,100 @@ const LES=[
  {u:5,t:'Les dièses : gamme de Sol',hands:'right',s:'G4 A4 B4 C5 D5 E5 F#5 G5:3 F#5 E5 D5 C5 B4 A4 G4:4',rf:'1 2 3 1 2 3 4 5 4 3 2 1 3 2 1',d:'Le Fa devient Fa dièse : la touche noire juste à droite. Même doigté que la gamme de Do.'},
  {u:5,t:'La Lettre à Élise',hands:'both',ref:'elise',d:'Le grand classique. Travaille chaque main seule dans la playlist, puis reviens ici.'},
  {u:5,t:'The Entertainer',hands:'both',ref:'ent',d:'Ragtime : main gauche qui saute, main droite syncopée. Ton examen final.'}
-].map((l,i)=>{const r=l.ref&&SONGS.find(s=>s.id===l.ref);return{...l,id:'les'+(i+1),les:1,n:i+1,c:UNITS[l.u].t,l:l.u<2?1:l.u<4?2:3,...(r?{s:r.s,lh:r.lh}:{})}});
+];
+
+const U_GUI=[
+ {t:'Premiers pas',d:'Les cordes et les premières notes.',c:'#19c37d',c2:'#0f9a60'},
+ {t:'Mélodies',d:'Jouer des airs en première position.',c:'#2f6bff',c2:'#1b4fd6'},
+ {t:'Premiers accords',d:'Mi mineur, La mineur, Do et Sol.',c:'#ff3d8b',c2:'#c4155f'},
+ {t:'Changer d\'accord',d:'Enchaîner les accords sans s\'arrêter.',c:'#ffb000',c2:'#c98a00'},
+ {t:'Arpèges',d:'Jouer les accords note par note.',c:'#8a4dff',c2:'#6a2fe0'},
+ {t:'Vers l\'expert',d:'Gammes et grands morceaux.',c:'#ff5a36',c2:'#d9401c'}];
+const EM='E2+B2+E3+G3+B3+E4',AM='A2+E3+A3+C4+E4',CM='C3+E3+G3+C4+E4',GM='G2+B2+D3+G3+B3+G4',DM='D3+A3+D4+F#4';
+const L_GUI=[
+ {u:0,t:'Les cordes à vide',fix:1,s:'E4:2 B3:2 G3:2 D3:2 A2:2 E2:2 A2:2 D3:2 G3:2 B3:2 E4:4',d:'Les 6 cordes sans appuyer, de la plus fine (Mi aigu) à la plus grosse (Mi grave). Gratte avec le pouce ou un médiator.'},
+ {u:0,t:'Mi, Fa, Sol sur la corde aiguë',fix:1,s:'E4 F4 G4:2 G4 F4 E4:2 E4 G4 F4 E4 E4:4',d:'Case 1 avec l\'index, case 3 avec l\'annulaire. Appuie juste derrière la frette.'},
+ {u:0,t:'La corde de Si',fix:1,s:'B3 C4 D4:2 D4 C4 B3:2 B3 D4 C4 B3 B3:4',d:'Même geste sur la 2e corde : case 1 index, case 3 annulaire.'},
+ {u:0,t:'Deux cordes',fix:1,s:'B3 C4 D4 E4 F4 G4:2 G4 F4 E4 D4 C4 B3:2',d:'Tu passes de la corde de Si à la corde de Mi aigu sans regarder ta main droite.'},
+ {u:0,t:'Au clair de la lune',ref:'lune',d:'Ton premier air. Suis les ronds bleus sur le manche.'},
+ {u:1,t:'La corde de Sol',fix:1,s:'G3 A3 B3 C4 D4:2 D4 C4 B3 A3 G3:2',d:'Sol à vide, La case 2 avec le majeur, puis tu montes sur la corde de Si.'},
+ {u:1,t:'Gamme de Do',fix:1,s:'C3 D3 E3 F3 G3 A3 B3 C4:2 C4 B3 A3 G3 F3 E3 D3 C3:2',d:'La gamme de base, sur 4 cordes. Doigt = numéro de case : case 1 index, case 2 majeur, case 3 annulaire.'},
+ {u:1,t:'Frère Jacques',ref:'jacques',d:'Attention aux croches : deux notes rapides pour un temps.'},
+ {u:1,t:'Ode à la joie',ref:'joie',d:'La mélodie de Beethoven, presque tout sur deux cordes.'},
+ {u:1,t:'Les basses',fix:1,s:'E2 F2 G2:2 A2 B2 C3:2 C3 B2 A2 G2 F2:2 E2:4',d:'Les grosses cordes Mi et La. Ce sont elles qui feront les basses de tes accords.'},
+ {u:2,t:'Accord de Mi mineur',fix:1,poly:1,s:`${EM}:4 ${EM}:4 ${EM}:4 ${EM}:4`,d:'Majeur case 2 corde La, annulaire case 2 corde Ré. Gratte les 6 cordes. À l\'écran, touche chaque rond bleu.'},
+ {u:2,t:'Accord de La mineur',fix:1,poly:1,s:`${AM}:4 ${AM}:4 ${AM}:4 ${AM}:4`,d:'Index case 1 corde Si, majeur et annulaire case 2 cordes Ré et Sol. Ne gratte pas le Mi grave.'},
+ {u:2,t:'Mi mineur et La mineur',fix:1,poly:1,s:`${EM}:4 ${AM}:4 ${EM}:4 ${AM}:4`,d:'Le même dessin de main, décalé d\'une corde. Bouge les doigts ensemble.'},
+ {u:2,t:'Accord de Do',fix:1,poly:1,s:`${CM}:4 ${CM}:4 ${CM}:4 ${CM}:4`,d:'Annulaire case 3 corde La, majeur case 2 corde Ré, index case 1 corde Si.'},
+ {u:2,t:'Accord de Sol',fix:1,poly:1,s:`${GM}:4 ${GM}:4 ${GM}:4 ${GM}:4`,d:'Majeur case 3 Mi grave, index case 2 corde La, annulaire case 3 Mi aigu.'},
+ {u:3,t:'Do et Sol',fix:1,poly:1,s:`${CM}:4 ${GM}:4 ${CM}:4 ${GM}:4`,d:'Le changement le plus courant. Prépare les doigts pendant le dernier temps.'},
+ {u:3,t:'Accord de Ré',fix:1,poly:1,s:`${DM}:4 ${DM}:4 ${DM}:4 ${DM}:4`,d:'Un petit triangle sur les 3 cordes aiguës. Ne gratte que 4 cordes.'},
+ {u:3,t:'Les 4 accords de la pop',fix:1,poly:1,s:`${GM}:4 ${DM}:4 ${EM}:4 ${CM}:4 ${GM}:4 ${DM}:4 ${EM}:4 ${CM}:4`,d:'Sol, Ré, Mi mineur, Do : avec ces 4 accords, tu joues des centaines de chansons.'},
+ {u:3,t:'Basse puis accord',fix:1,poly:1,s:'C3:2 E3+G3+C4+E4:2 G2:2 B2+D3+G3+B3+G4:2 C3:2 E3+G3+C4+E4:2 G2:2 B2+D3+G3+B3+G4:2',d:'La basse seule, puis le reste de l\'accord. C\'est le rythme de base de la folk.'},
+ {u:4,t:'Arpège de Do',fix:1,s:'C3:.5 E3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5 E3:.5 C3:.5 E3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5 E3:.5 C3:4',d:'Garde l\'accord de Do posé et joue les cordes une par une.'},
+ {u:4,t:'Arpège de La mineur',fix:1,s:'A2:.5 E3:.5 A3:.5 C4:.5 E4:.5 C4:.5 A3:.5 E3:.5 A2:.5 E3:.5 A3:.5 C4:.5 E4:.5 C4:.5 A3:.5 E3:.5 A2:4',d:'Même mouvement sur l\'accord de La mineur. Laisse sonner les cordes.'},
+ {u:4,t:'Greensleeves',ref:'green',d:'Un air à 3 temps, parfait pour la guitare.'},
+ {u:4,t:'Jingle Bells',ref:'jingle',d:'Le refrain entier. Vise 2 étoiles.'},
+ {u:5,t:'Gamme de Sol',fix:1,s:'G2 A2 B2 C3 D3 E3 F#3 G3:2 G3 F#3 E3 D3 C3 B2 A2 G2:2',d:'Une gamme qui part de la corde grave. Le Fa dièse est case 4 sur la corde de Ré : auriculaire.'},
+ {u:5,t:'La Lettre à Élise',ref:'elise',d:'Le thème célèbre, très joli à la guitare.'},
+ {u:5,t:'Canon de Pachelbel',ref:'canon',d:'Une mélodie lente qui descend : soigne chaque note.'},
+ {u:5,t:'The Entertainer',ref:'ent',d:'Ragtime rapide : ton examen final.'}];
+const U_VIO=[
+ {t:'Premiers pas',d:'Les cordes à vide et le premier doigt.',c:'#19c37d',c2:'#0f9a60'},
+ {t:'Mélodies',d:'Les 3 premiers doigts sur deux cordes.',c:'#2f6bff',c2:'#1b4fd6'},
+ {t:'Rythme à l\'archet',d:'Notes longues, courtes et croches.',c:'#ff3d8b',c2:'#c4155f'},
+ {t:'Toutes les cordes',d:'Jouer sur les cordes de Mi et de Sol.',c:'#ffb000',c2:'#c98a00'},
+ {t:'Vers l\'expert',d:'Gammes et grands morceaux.',c:'#ff5a36',c2:'#d9401c'}];
+const L_VIO=[
+ {u:0,t:'Les cordes à vide',fix:1,s:'G3:2 D4:2 A4:2 E5:2 A4:2 D4:2 G3:4',d:'Sol, Ré, La, Mi sans poser de doigt. Archet droit, parallèle au chevalet.'},
+ {u:0,t:'Le premier doigt',fix:1,s:'A4 B4 A4:2 B4 A4 B4:2 A4 A4 B4 B4 A4:4',d:'Sur la corde de La, pose l\'index pour jouer Si. Le doigt est bien arrondi.'},
+ {u:0,t:'Doigts 1, 2, 3 sur La',fix:1,s:'A4 B4 C#5 D5:2 D5 C#5 B4 A4:2 A4 C#5 B4 D5 A4:4',d:'Index Si, majeur Do dièse collé contre l\'annulaire qui joue Ré.'},
+ {u:0,t:'La corde de Ré',fix:1,s:'D4 E4 F#4 G4 A4:2 A4 G4 F#4 E4 D4:2',d:'Même dessin de main sur la corde de Ré. Le La final se joue à vide sur la corde voisine.'},
+ {u:0,t:'Au clair de la lune',ref:'lune',d:'Ton premier air : suis les ronds bleus avec le numéro du doigt.'},
+ {u:1,t:'Gamme de Ré',fix:1,s:'D4 E4 F#4 G4 A4 B4 C#5 D5:2 D5 C#5 B4 A4 G4 F#4 E4 D4:2',d:'La gamme la plus naturelle du violon, sur les cordes de Ré et de La.'},
+ {u:1,t:'Changer de corde',fix:1,s:'D4 A4 D4 A4 A4 E5 A4 E5 D4:4',d:'Lève ou baisse le coude pour passer d\'une corde à l\'autre, sans toucher la voisine.'},
+ {u:1,t:'Frère Jacques',ref:'jacques',d:'Petites notes rapides : garde un archet court.'},
+ {u:1,t:'Ode à la joie',ref:'joie',d:'Une mélodie qui chante : utilise beaucoup d\'archet.'},
+ {u:2,t:'Longues et courtes',fix:1,s:'A4:4 A4:2 A4:2 A4 A4 A4 A4 A4:4',d:'Tout l\'archet pour une note de 4 temps, la moitié pour 2 temps, un quart pour 1 temps.'},
+ {u:2,t:'Les croches',fix:1,s:'A4:.5 A4:.5 B4:.5 B4:.5 C#5:.5 C#5:.5 D5 D5:.5 C#5:.5 B4 A4:2',d:'Deux petites notes par temps : petits mouvements d\'archet, au milieu.'},
+ {u:2,t:'Jingle Bells',ref:'jingle',d:'Rythme rapide et joyeux.'},
+ {u:3,t:'La corde de Mi',fix:1,s:'E5 F#5 G#5 A5:2 A5 G#5 F#5 E5:2',d:'La corde la plus aiguë. Même doigté que sur la corde de La.'},
+ {u:3,t:'La corde de Sol',fix:1,s:'G3 A3 B3 C4 D4:2 D4 C4 B3 A3 G3:2',d:'La corde grave. Attention, le Do est collé au Si : majeur contre l\'index.'},
+ {u:3,t:'Gamme de Sol',fix:1,s:'G3 A3 B3 C4 D4 E4 F#4 G4:2 G4 F#4 E4 D4 C4 B3 A3 G3:2',d:'Sur les cordes de Sol et de Ré.'},
+ {u:3,t:'Greensleeves',ref:'green',d:'Un air ancien qui sonne très bien au violon.'},
+ {u:4,t:'Gamme de La',fix:1,s:'A4 B4 C#5 D5 E5 F#5 G#5 A5:2 A5 G#5 F#5 E5 D5 C#5 B4 A4:2',d:'Sur les cordes de La et de Mi : le 4e doigt n\'est pas utilisé ici.'},
+ {u:4,t:'Canon de Pachelbel',ref:'canon',d:'Un classique du violon : notes longues et belles.'},
+ {u:4,t:'La Lettre à Élise',ref:'elise',d:'Le thème célèbre de Beethoven.'},
+ {u:4,t:'The Entertainer',ref:'ent',d:'Ton examen final : rapide et précis.'}];
+const U_SAX=[
+ {t:'Premiers sons',d:'Souffler et jouer les notes de la main gauche.',c:'#19c37d',c2:'#0f9a60'},
+ {t:'La main droite',d:'Descendre dans le grave.',c:'#2f6bff',c2:'#1b4fd6'},
+ {t:'La clé d\'octave',d:'Monter dans l\'aigu avec le pouce.',c:'#ff3d8b',c2:'#c4155f'},
+ {t:'Vers l\'expert',d:'Toutes les notes et les grands morceaux.',c:'#ff5a36',c2:'#d9401c'}];
+const L_SAX=[
+ {u:0,t:'Le Si',fix:1,wr:1,s:'B4:4 B4:4 B4:2 B4:2 B4:4',d:'Index gauche seulement. Souffle longtemps et régulièrement, avec le ventre.'},
+ {u:0,t:'Si, La, Sol',fix:1,wr:1,s:'B4:2 A4:2 G4:4 G4 A4 B4:2 B4 A4 G4:2',d:'Les 3 doigts de la main gauche, l\'un après l\'autre.'},
+ {u:0,t:'Le Do',fix:1,wr:1,s:'B4 C5 B4 A4 G4:2 A4 B4 C5:2 B4:2 G4:4',d:'Le Do se joue avec le majeur gauche seul.'},
+ {u:0,t:'Au clair de la lune en Sol',fix:1,wr:1,s:'G4 G4 G4 A4 B4:2 A4:2 G4 B4 A4 A4 G4:4',d:'Ton premier air, avec seulement Sol, La et Si.'},
+ {u:1,t:'Fa, Mi et Ré',fix:1,wr:1,s:'G4 F4 E4:2 E4 F4 G4:2 G4 E4 F4 D4 E4:4',d:'Garde la main gauche fermée et ajoute les doigts de la main droite.'},
+ {u:1,t:'Gamme de Do',fix:1,wr:1,s:'C4 D4 E4 F4 G4 A4 B4 C5:2 C5 B4 A4 G4 F4 E4 D4 C4:2',d:'Le Do grave demande l\'auriculaire droit. Souffle un peu plus pour les graves.'},
+ {u:1,t:'Frère Jacques',ref:'jacques',d:'Notes détachées : un petit coup de langue sur chaque note.'},
+ {u:1,t:'Ode à la joie',ref:'joie',d:'Une mélodie liée : un seul souffle par phrase.'},
+ {u:2,t:'La clé d\'octave',fix:1,wr:1,s:'D4:2 D5:2 E4:2 E5:2 F4:2 F5:2 G4:2 G5:2',d:'Même doigté, plus le pouce gauche sur la clé d\'octave : la note monte d\'une octave.'},
+ {u:2,t:'Gamme de Sol',fix:1,wr:1,s:'G4 A4 B4 C5 D5 E5 F#5 G5:2 G5 F#5 E5 D5 C5 B4 A4 G4:2',d:'Le Fa dièse se joue avec le majeur droit seul.'},
+ {u:2,t:'Jingle Bells',ref:'jingle',d:'Rythme rapide : langue légère.'},
+ {u:2,t:'Greensleeves',ref:'green',d:'Un air lent : soigne le son.'},
+ {u:3,t:'Gamme chromatique',fix:1,wr:1,s:'C4 C#4 D4 D#4 E4 F4 F#4 G4 G#4 A4 A#4 B4 C5:2',d:'Toutes les notes, une par une, avec les clés de côté.'},
+ {u:3,t:'Canon de Pachelbel',ref:'canon',d:'Notes longues : travaille ton souffle.'},
+ {u:3,t:'La Lettre à Élise',ref:'elise',d:'Le thème célèbre de Beethoven au saxo.'},
+ {u:3,t:'The Entertainer',ref:'ent',d:'Ton examen final, plein de swing.'}];
+const COURSE={piano:{u:U_PIANO,l:L_PIANO,p:'les'},guitare:{u:U_GUI,l:L_GUI,p:'gui'},violon:{u:U_VIO,l:L_VIO,p:'vio'},saxo:{u:U_SAX,l:L_SAX,p:'sax'}};
+const LES=[];
+for(const k in COURSE){const C=COURSE[k];C.l=C.l.map((l,i)=>{const r=l.ref&&SONGS.find(s=>s.id===l.ref);const o={...l,inst:k,id:C.p+(i+1),les:1,n:i+1,c:C.u[l.u].t,hands:l.hands||'right',l:l.u<2?1:l.u<4?2:3,...(r?{s:r.s,lh:r.lh}:{})};o.g=LES.length;LES.push(o);return o})}
 
 const LVN=['Importé','Très facile','Facile','Moyen'];
 let IMP=(()=>{try{return JSON.parse(localStorage.getItem('solo-imp'))||[]}catch(e){return[]}})();
-const ALL=()=>SONGS.concat(IMP,LES);const lesIdx=i=>SONGS.length+IMP.length+i;
+const ALL=()=>SONGS.concat(IMP,LES);const lesIdx=g=>SONGS.length+IMP.length+g;
 const title=s=>s.t+(s.ex?' (extrait)':'');
 const INST={
  piano:{n:'Piano',lo:36,hi:84,tips:['Garde les doigts arrondis, comme si tu tenais une balle.','Repère les groupes de 2 touches noires : le Do est toujours juste à gauche.','Travaille chaque main seule avant de les assembler.','Joue lentement d\'abord : la vitesse vient toute seule.']},
@@ -356,15 +445,15 @@ function songStars(s){const b=store.get('solo-best')||{};let m=-1;for(const k in
 const LOCK='<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>';
 const CROWN='<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#ffc21a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 const NOTE='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#fff"/><circle cx="17.5" cy="16" r="3" fill="#fff"/></svg>';
-function lesStars(l){const b=store.get('solo-best')||{};let m=-1;for(const k in b)if(k.startsWith('piano-'+l.id+'-'))m=Math.max(m,b[k]);return m<0?-1:starsOf(m)}
-const unlocked=i=>i===0||lesStars(LES[i-1])>=2;
-function pathView(){let cur=LES.findIndex((l,i)=>unlocked(i)&&lesStars(l)<2);if(cur<0)cur=LES.length-1;
- const done=LES.filter(l=>lesStars(l)>=2).length;
- let h=`<div class="pathtop"><b>${done} leçon${done>1?'s':''} validée${done>1?'s':''} sur ${LES.length}</b><span class="small">${inst!=='piano'?'Le parcours se joue au piano. ':''}Valide une leçon avec 2 étoiles pour débloquer la suivante.</span></div>`;
- UNITS.forEach((u,ui)=>{const ls=LES.filter(l=>l.u===ui),dn=ls.filter(l=>lesStars(l)>=2).length;
+function lesStars(l){const b=store.get('solo-best')||{};let m=-1;for(const k in b)if(k.startsWith(l.inst+'-'+l.id+'-'))m=Math.max(m,b[k]);return m<0?-1:starsOf(m)}
+const unlocked=(L,i)=>i===0||lesStars(L[i-1])>=2;
+function pathView(){const C=COURSE[inst],L=C.l;let cur=L.findIndex((l,i)=>unlocked(L,i)&&lesStars(l)<2);if(cur<0)cur=L.length-1;
+ const done=L.filter(l=>lesStars(l)>=2).length;
+ let h=`<div class="insts" style="margin-top:16px">${Object.entries(INST).map(([k,v])=>`<button data-i="${k}" aria-pressed="${k===inst}">${ICON[k]}${v.n}</button>`).join('')}</div><div class="pathtop"><b>${INST[inst].n} : ${done} leçon${done>1?'s':''} validée${done>1?'s':''} sur ${L.length}</b><span class="small">Valide une leçon avec 2 étoiles pour débloquer la suivante.</span></div>`;
+ C.u.forEach((u,ui)=>{const ls=L.filter(l=>l.u===ui),dn=ls.filter(l=>lesStars(l)>=2).length;
   h+=`<div class="unit" style="--uc:${u.c};--uc2:${u.c2}"><div class="uh"><span class="uk">Unité ${ui+1} · ${dn}/${ls.length}</span><b>${u.t}</b><span>${u.d}</span><div class="up"><i style="width:${dn/ls.length*100}%"></i></div></div><div class="nodes">`;
-  ls.forEach((l,j)=>{const i=l.n-1,open=unlocked(i),st=lesStars(l),off=[0,1,2,1,0,-1,-2,-1][j%8]*36,c=i===cur;
-   h+=`<div class="node" style="transform:translateX(${off}px)">${c?'<span class="here">'+(st<0?'Commencer':'À valider')+'</span>':''}<button class="nb${open?'':' lock'}${c?' cur':''}" ${open?`data-s="${lesIdx(i)}"`:'disabled'} aria-label="Leçon ${l.n} : ${l.t}${open?'':', verrouillée'}">${!open?LOCK:st>=3?CROWN:l.ref?NOTE:l.n}</button><span class="nl">${l.t}</span>${open?`<span class="stars sm">${[1,2,3].map(n=>STAR(st>=n)).join('')}</span>`:''}</div>`});
+  ls.forEach((l,j)=>{const i=l.n-1,open=unlocked(L,i),st=lesStars(l),off=[0,1,2,1,0,-1,-2,-1][j%8]*36,c=i===cur;
+   h+=`<div class="node" style="transform:translateX(${off}px)">${c?'<span class="here">'+(st<0?'Commencer':'À valider')+'</span>':''}<button class="nb${open?'':' lock'}${c?' cur':''}" ${open?`data-s="${lesIdx(l.g)}"`:'disabled'} aria-label="Leçon ${l.n} : ${l.t}${open?'':', verrouillée'}">${!open?LOCK:st>=3?CROWN:l.ref?NOTE:l.n}</button><span class="nl">${l.t}</span>${open?`<span class="stars sm">${[1,2,3].map(n=>STAR(st>=n)).join('')}</span>`:''}</div>`});
   h+='</div></div>'});
  $('path').innerHTML=h}
 
@@ -377,8 +466,10 @@ function build(){const s=ALL()[song],I=INST[inst];let ev=[],tot=0;
  const want=h=>isPiano()?(hands==='both'||(hands==='right')===(h==='R')):h==='R';
  if(s.ev){ev=s.ev.filter(e=>want(e.h)).map(e=>({...e}));if(!ev.length)ev=s.ev.map(e=>({...e}));tot=Math.max(...s.ev.map(e=>e.t+e.d))}
  else{if(want('R'))add(s.s,'R',s.rf);if(want('L')&&s.lh)add(s.lh,'L',s.lf)}
- if(!isPiano()){const top={};ev.forEach(e=>{if(!top[e.t]||e.m>top[e.t].m)top[e.t]=e});ev=Object.values(top);const sh=fitShift(ev.map(e=>e.m),I);ev.forEach(e=>e.m+=sh)}
- ev.forEach(e=>{while(e.m<I.lo)e.m+=12;while(e.m>I.hi)e.m-=12});
+ if(s.wr)ev.forEach(e=>e.m-=9);
+ const FULL={piano:[36,84],guitare:[40,79],violon:[55,88],saxo:[51,76]}[inst],lo=s.fix?FULL[0]:I.lo,hi=s.fix?FULL[1]:I.hi;
+ if(!isPiano()){if(!s.poly){const top={};ev.forEach(e=>{if(!top[e.t]||e.m>top[e.t].m)top[e.t]=e});ev=Object.values(top)}if(!s.fix){const sh=fitShift(ev.map(e=>e.m),I);ev.forEach(e=>e.m+=sh)}}
+ ev.forEach(e=>{while(e.m<lo)e.m+=12;while(e.m>hi)e.m-=12});
  ev.sort((a,b)=>a.t-b.t||a.m-b.m);const st=[];
  ev.forEach(e=>{const l=st[st.length-1];if(l&&Math.abs(l.t-e.t)<1e-6){if(!l.n.some(x=>x.m===e.m))l.n.push(e)}else st.push({t:e.t,n:[e]})});
  st.forEach((x,i)=>x.d=(st[i+1]?st[i+1].t:tot)-x.t);total=tot;return st}
@@ -412,8 +503,8 @@ function home(){const p=prog();
  const row=(s,i)=>{const st=songStars(s);return`<li class="l${s.imp?0:s.l}"><button class="song" data-s="${i}"><span class="badge">${i+1}</span><span><b>${title(s)}${i===rec?'<span class="tagn">Suivant</span>':''}</b><span class="meta">${s.c} · ${LVN[s.imp?0:s.l]}</span></span><span class="stars" aria-label="${Math.max(0,st)} étoiles sur 3">${[1,2,3].map(n=>STAR(st>=n)).join('')}</span></button>${s.imp?`<button class="del" data-del="${i-SONGS.length}" aria-label="Supprimer ${s.t}">×</button>`:''}</li>`};
  $('pl').innerHTML=SONGS.map(row).join('');pathView();
  document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));$('tabPath').hidden=tab!=='path';$('tabSongs').hidden=tab!=='songs';$('pl2').innerHTML=IMP.map((s,j)=>row(s,SONGS.length+j)).join('')}
-function setup(){const s=ALL()[song];if(s.les){hands=s.hands;inst='piano'}else hands=uHands;
- $('st').textContent=title(s);$('ss').textContent=s.les?`Unité ${s.u+1} · Leçon ${s.n} · ${HANDS[s.hands]}`:`${s.c} · ${INST[inst].n}`;
+function setup(){const s=ALL()[song];if(s.les){hands=s.hands;inst=s.inst}else hands=uHands;
+ $('st').textContent=title(s);$('ss').textContent=s.les?`${INST[s.inst].n} · Unité ${s.u+1} · Leçon ${s.n}${s.inst==='piano'?' · '+HANDS[s.hands]:''}`:`${s.c} · ${INST[inst].n}`;
  $('lesTip').hidden=!s.les;if(s.les)$('lesTip').innerHTML=`<b>Le conseil du prof</b><p>${s.d}</p>${s.rf||s.lf?'<p class="small">Les chiffres sur les notes qui tombent indiquent le doigt à utiliser : 1 = pouce, 2 = index, 3 = majeur, 4 = annulaire, 5 = auriculaire.</p>':''}`;
  $('handsSec').hidden=!isPiano()||!!s.les;
  $('fname').textContent=isPiano()?'Notes qui tombent':'Doigté';
@@ -437,13 +528,16 @@ function hintNote(m,h,f){const I=INST[inst];
  if(isPiano())return`${h==='L'?'Main gauche':'Main droite'} : ${nm(m)}${oc(m)}${f?' · doigt '+f:''}`;
  if(inst==='saxo')return`Note écrite ${nm(m+9)}${fing(m+9).includes('oct')?' (clé d\'octave)':''}`;
  const p=pos(m,I.str);if(!p)return'';return inst==='guitare'?`Corde ${I.sn[p.i]}, ${p.f?'case '+p.f:'à vide'}`:`Corde de ${I.sn[p.i]}, ${p.f?'doigt '+vfinger(p.f):'à vide'}`}
+function chordName(ms){const p=[...new Set(ms.map(m=>((m%12)+12)%12))].sort((a,b)=>a-b);for(const r of p){const S=q=>q.length===p.length&&q.every(x=>p.includes(x%12));if(S([r,r+4,r+7]))return'Accord de '+NAMES[r];if(S([r,r+3,r+7]))return'Accord de '+NAMES[r]+' mineur'}return ms.map(m=>label(m)).join('+')}
+const stepTxt=n=>!isPiano()&&n.length>2?chordName(n.map(e=>e.m)).replace('Accord de ',''):[...n].sort((a,b)=>b.m-a.m).map(e=>label(e.m)).join('+');
 function stage(){if(!running)$('bar').style.width=(idx/steps.length*100)+'%';const st=cur(),big=$('big');
  const c=$('combo');c.hidden=combo<3;c.textContent='Série ×'+combo;
  if(st){const ns=[...st.n].sort((a,b)=>b.m-a.m);big.classList.toggle('sm',ns.length>1&&names());
-  if(names())big.innerHTML=ns.length>1?ns.map(e=>label(e.m)).join(' + '):`${label(ns[0].m)}<sub>${inst==='saxo'?'':oc(written(ns[0].m))}</sub>`;
+  if(!isPiano()&&ns.length>2){big.classList.add('sm');big.textContent=chordName(ns.map(e=>e.m))}
+  else if(names())big.innerHTML=ns.length>1?ns.map(e=>label(e.m)).join(' + '):`${label(ns[0].m)}<sub>${inst==='saxo'?'':oc(written(ns[0].m))}</sub>`;
   else big.textContent=lvl==='pro'?'♪':'?';
-  $('hint').textContent=names()?ns.map(e=>hintNote(e.m,e.h,lvl!=='pro'&&e.f)).join(' · '):lvl==='pro'?`Note ${idx+1} sur ${steps.length}`:disp==='fing'?(isPiano()?'Suis les notes qui tombent':'Suis le repère bleu'):'Lis la partition';
-  $('next').innerHTML=steps.slice(idx,idx+8).map(x=>`<span>${[...x.n].sort((a,b)=>b.m-a.m).map(e=>label(e.m)).join('+')}</span>`).join('')}
+  $('hint').textContent=!isPiano()&&ns.length>2?'Accord : appuie sur tous les ronds bleus':names()?ns.map(e=>hintNote(e.m,e.h,lvl!=='pro'&&e.f)).join(' · '):lvl==='pro'?`Note ${idx+1} sur ${steps.length}`:disp==='fing'?(isPiano()?'Suis les notes qui tombent':'Suis le repère bleu'):'Lis la partition';
+  $('next').innerHTML=steps.slice(idx,idx+8).map(x=>`<span>${stepTxt(x.n)}</span>`).join('')}
  mark();staff()}
 
 function view(){const I=INST[inst],v=$('view'),pf=$('pFing');
@@ -583,7 +677,7 @@ function finish(){done=true;running=false;cancelAnimationFrame(raf2);$('bar').st
  if(best>=5)t+=`Ta meilleure série : ${best} notes d'affilée. `;
  t+=p.dxp>=GOAL?'Objectif du jour atteint !':'Encore '+(GOAL-p.dxp)+' XP pour ton objectif du jour.';
  const nl=$('nextl');nl.hidden=true;
- if(s.les){const nx=LES[s.n];if(stars>=2&&nx){nl.hidden=false;nl.dataset.s=lesIdx(s.n);t='<strong>Leçon validée.</strong> '+(nx.u!==s.u?'Nouvelle unité débloquée : '+UNITS[nx.u].t+'. ':'')+t}else if(stars<2)t='<strong>Il faut 2 étoiles (80 %) pour débloquer la leçon suivante.</strong> '+t;else t='<strong>Tu as terminé tout le parcours !</strong> '+t}
+ if(s.les){const C=COURSE[s.inst],nx=C.l[s.n];if(stars>=2&&nx){nl.hidden=false;nl.dataset.s=lesIdx(nx.g);t='<strong>Leçon validée.</strong> '+(nx.u!==s.u?'Nouvelle unité débloquée : '+C.u[nx.u].t+'. ':'')+t}else if(stars<2)t='<strong>Il faut 2 étoiles (80 %) pour débloquer la leçon suivante.</strong> '+t;else t='<strong>Tu as terminé tout le parcours !</strong> '+t}
  $('prof').innerHTML=t;
  const cf=$('conf');cf.innerHTML='';if(stars>=2&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const C=['#ff5a36','#2f6bff','#ff3d8b','#ffc21a','#19c37d'];for(let i=0;i<28;i++)cf.innerHTML+=`<i style="left:${Math.random()*100}%;background:${C[i%5]};animation-delay:${Math.random()*.5}s"></i>`}
  const b=$('start');if(b)b.textContent='Démarrer';$('res').hidden=false}
