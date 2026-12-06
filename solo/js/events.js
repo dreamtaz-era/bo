@@ -1,0 +1,260 @@
+/* Solo — Événements : clics, clavier, démarrage de l'appli */
+
+/* Actions des boutons, dans l'ordre : la première règle qui correspond s'applique.
+   '#id' vise un bouton par son id, 'clé' vise un bouton qui porte data-clé. */
+const startLoop = (a, b) => {
+  Object.assign(LOOP, { a, b, on: true, pass: 0 });
+  load();
+};
+const ACTIONS = [
+  /* accueil, instruments, partitions importées */
+  ['i', t => ((inst = t.dataset.i), save(), home())],
+  ['del', t => (IMP.splice(+t.dataset.del, 1), saveImp(), home())],
+  /* apprendre pas à pas, séance du jour */
+  ['stage', t => stageStart(t.dataset.stage)],
+  ['#planb', () => planView()],
+  ['#planx', () => hide('planov')],
+  ['dayi', t => dayOpen(+t.dataset.dayi)],
+  /* boutique */
+  ['#xpc', () => (shopView(), show('shopov'))],
+  ['shop', () => (shopView(), show('shopov'))],
+  ['#shopx', () => hide('shopov')],
+  ['buy', t => buy(t.dataset.buy, +t.dataset.p)],
+  [
+    'use',
+    t => {
+      const [k, v] = t.dataset.use.split(':');
+      WAL.use[k] = v;
+      walSave();
+      shopView();
+      if (k === 'snd') prevSnd(v);
+    },
+  ],
+  ['prev', t => prevSnd(t.dataset.prev)],
+  /* jeu : passage difficile, accompagnement, note de départ du chant */
+  [
+    '#fixb',
+    t => {
+      hide('res');
+      startLoop(+t.dataset.a, +t.dataset.b);
+      toast(t.textContent.replace('Travailler', 'Boucle :'));
+    },
+  ],
+  [
+    '#accb',
+    t => {
+      set.acc = set.acc ? 0 : 1;
+      saveSet();
+      t.classList.toggle('on', !!set.acc);
+      if (!set.acc) busOff('bus');
+      toast(set.acc ? 'Accompagnement activé' : 'Accompagnement coupé');
+    },
+  ],
+  ['#gnote', () => cur() && play(cur().n[0].m, 1.1, 0, 'piano')],
+  /* ouvrir un morceau, une leçon ou un quiz */
+  [
+    's',
+    t => {
+      DAY.cur = null;
+      song = +t.dataset.s;
+      if (t.id === 'cont') {
+        const l = store.get('solo-last');
+        if (l && INST[l.inst]) {
+          inst = l.inst;
+          save();
+        }
+      }
+      const it = ALL()[song];
+      if (it.q || it.gen) openQuiz(it);
+      else go('setup');
+    },
+  ],
+  /* quiz */
+  ['qo', t => qAnswer(+t.dataset.qo)],
+  ['#qnext', () => qNext()],
+  ['#qplay', () => qPlay()],
+  ['#qslide', () => qSlide()],
+  ['#qre', () => openQuiz(Q.it)],
+  ['ex', t => playEx(Q.it.sl[Q.sl].ex[+t.dataset.ex].n)],
+  /* préparation de la séance, onglets */
+  ['h', t => ((uHands = hands = t.dataset.h), save(), setup())],
+  ['tab', t => ((tab = t.dataset.tab), save(), home())],
+  /* réglages */
+  ['#gear', () => (setsView(), show('sets'))],
+  ['#setclose', () => (hide('sets'), home())],
+  [
+    'set',
+    t => {
+      const [k, v] = t.dataset.set.split(':');
+      set[k] = k === 'nota' || k === 'voice' ? v : +v;
+      saveSet();
+      applyNota();
+      if (k === 'synth' && !set.synth && SMP.st !== 'ready') {
+        SMP.st = 'off';
+        smpLoad();
+      }
+      setsView();
+      home();
+    },
+  ],
+  [
+    '#reset',
+    t => {
+      if (t.dataset.c) {
+        // tout l'état en mémoire (diamants, séance du jour…) vient de ces clés : on recharge
+        PROGRESS_KEYS.forEach(store.remove);
+        location.reload();
+      } else {
+        t.dataset.c = 1;
+        t.textContent = 'Appuie encore pour confirmer';
+      }
+    },
+  ],
+  /* accordeur et métronome */
+  ['#tstart', () => tunerToggle()],
+  [
+    'ref',
+    t => {
+      ac();
+      play(toM(t.dataset.ref), 1.6, 0, inst === 'guitare' || inst === 'violon' ? inst : 'piano');
+    },
+  ],
+  ['mb', t => ((MET.bpm = Math.max(40, Math.min(208, MET.bpm + +t.dataset.mb))), metView())],
+  ['bpb', t => ((MET.bpb = +t.dataset.bpb), metView())],
+  ['#mstart', () => metToggle()],
+  ['#mtap', () => metTap()],
+  ['#imm', () => immToggle()],
+  ['tun', () => (tunerView(), show('tunov'))],
+  [
+    '#tclose',
+    () => {
+      if (MIC.cb === tunerCb) {
+        micStop();
+        $('tstart').textContent = "Démarrer l'accordeur";
+      }
+      hide('tunov');
+    },
+  ],
+  /* profil, révision */
+  ['#profb', () => (profView(), show('profov'))],
+  ['#profx', () => hide('profov')],
+  [
+    'rev',
+    () => {
+      const it = revItem();
+      if (!it) return;
+      REV = [it];
+      song = ALL().length - 1;
+      go('setup');
+    },
+  ],
+  /* boucle sur un passage */
+  ['#loopb', () => loopOpen()],
+  ['#lclose', () => hide('loopov')],
+  [
+    'lacc',
+    t => {
+      LOOP.acc = +t.dataset.lacc;
+      document
+        .querySelectorAll('[data-lacc]')
+        .forEach(b => b.setAttribute('aria-pressed', +b.dataset.lacc === LOOP.acc));
+    },
+  ],
+  [
+    '#lgo',
+    () => {
+      const a = +$('lra').value - 1;
+      hide('loopov');
+      startLoop(a, Math.max(a, +$('lrb').value - 1));
+      toast('Boucle : notes ' + (LOOP.a + 1) + ' à ' + (LOOP.b + 1));
+    },
+  ],
+  ['#loff', () => ((LOOP.on = false), hide('loopov'), load())],
+  /* barre du jeu */
+  [
+    '#spd',
+    t => {
+      SPD = SPD === 1 ? 0.75 : SPD === 0.75 ? 0.5 : 1;
+      t.textContent = '×' + String(SPD).replace('.', ',');
+    },
+  ],
+  ['d', t => ((disp = t.dataset.d), save(), setup())],
+  ['l', t => ((lvl = t.dataset.l), save(), setup())],
+  ['#go', () => (go('play'), load())],
+  ['#listen', () => listen()],
+  ['#restart', () => load()],
+  ['#again', () => load()],
+  ['#mic', () => mic()],
+  ['#midi', () => midi()],
+  ['#start', () => proStart()],
+];
+const matches = (t, k) => (k[0] === '#' ? t.id === k.slice(1) : k in t.dataset);
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) return go(g.dataset.go);
+  const t = e.target.closest('button');
+  const rule = t && ACTIONS.find(([k]) => matches(t, k));
+  if (rule) rule[1](t);
+});
+
+/* curseurs */
+$('lra').addEventListener('input', () => loopPrev());
+$('lrb').addEventListener('input', () => loopPrev());
+$('mrange').addEventListener('input', e => {
+  MET.bpm = +e.target.value;
+  metView();
+});
+$('bpm').addEventListener('input', e => {
+  bpm = +e.target.value;
+  $('bpmv').textContent = bpm + ' bpm';
+  save();
+});
+
+/* touches de l'instrument à l'écran */
+$('view').addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-m]');
+  if (!b) return;
+  e.preventDefault();
+  if (set.vib && navigator.vibrate)
+    try {
+      navigator.vibrate(10);
+    } catch (_) {}
+  const m = +b.dataset.m;
+  play(m);
+  submit(m, false);
+});
+
+/* import d'un fichier MIDI */
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const out = $('impmsg');
+  try {
+    const ev = readMidi(await f.arrayBuffer());
+    const name = f.name.replace(/\.midi?$/i, '').replace(/[_-]+/g, ' ');
+    IMP.push({ id: 'imp' + Date.now(), t: name, c: 'Partition importée', l: 2, imp: 1, ev });
+    saveImp();
+    home();
+    out.textContent = `« ${name} » est ajouté : ${ev.length} notes.`;
+  } catch (err) {
+    out.textContent = 'Impossible de lire ce fichier : ' + err.message + '.';
+  }
+  e.target.value = '';
+});
+
+/* rotation de l'écran : on redessine le clavier, on conseille le paysage si besoin */
+addEventListener('resize', () => {
+  if ($('play').hidden || !isPiano()) return;
+  if (KBW) {
+    clearTimeout(view.rt);
+    view.rt = setTimeout(() => {
+      view();
+      stage();
+    }, 250);
+  }
+  const W = $('view').querySelectorAll('.wk').length;
+  $('rot').hidden = !(W > 14 && innerHeight > innerWidth);
+});
+
+home();
