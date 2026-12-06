@@ -77,6 +77,11 @@ function micLoop() {
   if (onset) MIC.lastOn = AC.currentTime;
   MIC.prev = r * 0.5 + MIC.prev * 0.5;
   if (MIC.cb) MIC.cb(res, r / thr, onset);
+  // piano : l'analyse des harmoniques guidée par la partition (poly.js) écoute toutes les notes
+  if (MIC.cb === gameMic && isPiano() && MIC.an2 && !muted) {
+    MIC.an2.getFloatTimeDomainData(MIC.buf2);
+    polyFrame(MIC.buf2);
+  }
   MIC.raf = requestAnimationFrame(micLoop);
 }
 async function micStart(cb) {
@@ -93,6 +98,12 @@ async function micStart(cb) {
     MIC.an.fftSize = 2048;
     MIC.buf = new Float32Array(2048);
     src.connect(MIC.an);
+    // deuxième écoute, plus longue (8 192 échantillons) : l'analyse des harmoniques à deux mains
+    MIC.an2 = AC.createAnalyser();
+    MIC.an2.fftSize = HEAR.N;
+    MIC.buf2 = new Float32Array(HEAR.N);
+    src.connect(MIC.an2);
+    polyInit(AC.sampleRate);
     try {
       const sp = AC.createScriptProcessor(4096, 1, 1),
         z = AC.createGain();
@@ -120,6 +131,10 @@ async function micStart(cb) {
         let r = 0;
         for (const x of MIC.buf) r += x * x;
         vals.push(Math.sqrt(r / MIC.buf.length));
+        if (performance.now() - t0 > 250) {
+          MIC.an2.getFloatTimeDomainData(MIC.buf2);
+          polyCal(MIC.buf2);
+        }
         if (performance.now() - t0 < 700) requestAnimationFrame(st);
         else ok();
       };
@@ -127,6 +142,7 @@ async function micStart(cb) {
     });
     vals.sort((a, b) => a - b);
     MIC.noise = Math.min(0.02, Math.max(0.002, vals[Math.floor(vals.length * 0.6)] || 0.004));
+    polyCalEnd();
     MIC.on = true;
     micLoop();
     return true;
@@ -151,7 +167,7 @@ function micStop() {
 }
 
 /* ---------- Basic Pitch (Spotify) : accords reconnus par IA, chargé à la demande ---------- */
-const BP = { st: 'off', p: null, model: null, busy: false, acc: 0 };
+const BP = { st: 'off', p: null, model: null, busy: false };
 const BP_URL = 'https://cdn.jsdelivr.net/npm/@spotify/basic-pitch@1.0.1';
 function bpLoad() {
   if (BP.st === 'ready') return Promise.resolve(true);
@@ -181,8 +197,10 @@ function bpLoad() {
 async function bpTick() {
   if (!MIC.on || MIC.cb !== gameMic || !set.bp || BP.st !== 'ready' || BP.busy || done) return;
   const st = cur();
-  if (!st || st.n.length < 2 || !MIC.ring) return;
-  if (AC.currentTime < MIC.mute || !(MIC.lastOn > BP.acc)) return;
+  if (!st || !MIC.ring || !isPiano() || (st.n.length < 2 && hands !== 'both')) return;
+  if (AC.currentTime < MIC.mute || st.n.every(e => got.has(e.m))) return;
+  const t0 = AC.currentTime,
+    at = idx;
   BP.busy = true;
   try {
     const Rg = MIC.ring,
@@ -203,44 +221,49 @@ async function bpTick() {
         f = x - j;
       out[i] = src[j] * (1 - f) + src[Math.min(len - 1, j + 1)] * f;
     }
-    const fr = [];
+    const fr = [],
+      on = [];
     await BP.model.evaluateModel(
       out,
-      f => {
+      (f, o) => {
         fr.push(...f);
+        if (o) on.push(...o);
       },
       () => {}
     );
-    const a = Math.max(0, fr.length - 26),
+    if (idx !== at) return;
+    /* une image Basic Pitch = 256 échantillons à 22 050 Hz ; on ne garde que les attaques
+       postérieures au début de l'étape */
+    const dt = 256 / 22050,
+      from = Math.max(0, Math.floor(fr.length - (t0 - HEAR.stepAt) / dt)),
+      a = Math.max(0, fr.length - 26),
       b = Math.max(a + 1, fr.length - 3),
-      mx = new Array(88).fill(0);
+      mx = new Array(88).fill(0),
+      mo = new Array(88).fill(0);
     for (let t = a; t < b; t++) {
       const row = fr[t];
       if (row) for (let p = 0; p < 88; p++) if (row[p] > mx[p]) mx[p] = row[p];
     }
-    const det = [];
-    mx.forEach((v, p) => {
-      if (v > 0.45) det.push(p + 21);
-    });
-    bpResult(det);
+    for (let t = from; t < on.length; t++) {
+      const row = on[t];
+      if (row) for (let p = 0; p < 88; p++) if (row[p] > mo[p]) mo[p] = row[p];
+    }
+    bpResult(mx, on.length ? mo : null);
   } catch (e) {
     console.warn(e);
   }
   BP.busy = false;
 }
-function bpResult(det) {
-  if (!det.length) return;
-  $('mnote').textContent =
-    "J'entends : " + [...new Set(det.map(m => label(m)))].slice(0, 4).join(' + ');
+/* le réseau valide une note attendue s'il l'entend nettement, avec une attaque depuis le début
+   de l'étape, et si l'analyse des harmoniques la voit aussi */
+function bpResult(mx, mo) {
   const st = cur();
-  if (!st || st.n.length < 2) return;
-  const pcs = new Set(det.map(pc));
-  if (st.n.every(e => pcs.has(pc(e.m)))) {
-    BP.acc = AC.currentTime;
-    st.n.forEach(e => {
-      if (cur() === st && !got.has(e.m)) submit(e.m, false);
-    });
-  }
+  if (!st) return;
+  st.n.forEach(e => {
+    const p = e.m - 21;
+    if (p < 0 || p > 87 || got.has(e.m) || cur() !== st) return;
+    if (mx[p] > 0.5 && (!mo || mo[p] > 0.35) && polySees(e.m)) submit(e.m, false);
+  });
 }
 setInterval(bpTick, 180);
 const MG = { last: null, cand: null, cnt: 0, quiet: 0 };
@@ -256,18 +279,29 @@ function gameMic(res, lv, onset) {
   if (accHears(res.m)) return;
   MG.quiet = 0;
   if (onset) MG.last = null;
-  if (set.bp && BP.st === 'ready' && cur() && cur().n.length > 1) return;
+  // piano à deux mains ou accord : c'est l'analyse des harmoniques (poly.js) qui valide
+  if (isPiano() && HEAR.ready && cur() && (hands === 'both' || cur().n.length > 1)) return;
   $('mnote').textContent = "J'entends : " + label(res.m);
   if (res.m === MG.cand) MG.cnt++;
   else {
     MG.cand = res.m;
     MG.cnt = 1;
   }
-  if (MG.cnt === 2 && res.m !== MG.last && res.p > 0.75) {
+  if (res.m === MG.last || res.p <= 0.75) return;
+  const st = cur(),
+    right = st && st.n.some(e => pc(e.m) === pc(res.m));
+  if (right && MG.cnt === 2) {
+    MG.last = res.m;
+    submit(res.m, true);
+  } else if (!right && MG.cnt === 4 && !(isPiano() && HEAR.ready && heardNearby(res.m))) {
+    // fausse note : seulement si elle est nette, stable, et n'est pas une note voisine du
+    // morceau qui sonne encore (ou la suivante jouée en avance)
     MG.last = res.m;
     submit(res.m, true);
   }
 }
+const heardNearby = m =>
+  steps.slice(Math.max(0, idx - 3), idx + 2).some(s => s.n.some(e => e.m === m));
 async function mic() {
   const b = $('mic');
   if (MIC.on) {
@@ -293,7 +327,9 @@ async function mic() {
   msg(
     inst === 'chant'
       ? "C'est réglé. Écoute la note, puis chante-la."
-      : "C'est réglé. Joue la note sur ton instrument."
+      : isPiano()
+        ? "C'est réglé. Joue normalement, à une ou deux mains : j'écoute toutes les notes."
+        : "C'est réglé. Joue la note sur ton instrument."
   );
   if (inst === 'chant' && lvl !== 'pro') setTimeout(guide, 300);
   if (set.bp && BP.st !== 'ready' && inst !== 'chant') {
@@ -302,11 +338,11 @@ async function mic() {
     if (MIC.cb !== gameMic) return;
     if (okb) {
       $('mnote').textContent = 'IA prête';
-      msg('IA Basic Pitch prête : les accords sont reconnus au micro.', 'ok');
+      msg('Réseau de neurones prêt : il aide à reconnaître les accords.', 'ok');
     } else {
       $('mnote').textContent = "J'écoute…";
       msg(
-        "Basic Pitch n'a pas pu se charger (connexion, ou aperçu Claude). Le micro reconnaît une note à la fois.",
+        "Le réseau de neurones n'a pas pu se charger (connexion). L'analyse des harmoniques suffit pour jouer.",
         'bad'
       );
     }

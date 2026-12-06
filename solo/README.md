@@ -34,6 +34,7 @@ js/                 scripts chargés dans cet ordre, ils partagent la même port
   draw.js           partition, notes qui tombent, notes qui défilent, clavier et manche
   audio.js          synthés, piano réaliste, lecture, accompagnement
   mic.js            micro (YIN, Basic Pitch) et clavier USB (MIDI)
+  poly.js           écoute du piano à deux mains : harmoniques et partition
   voice.js          chant : courbe de la voix
   midi.js           import de fichiers MIDI
   quiz.js           quiz de théorie et de solfège
