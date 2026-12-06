@@ -155,16 +155,10 @@ const NOV = [
     'green2',
     'amazing2',
     'minuet',
-    'turque',
-    'nacht',
-    'matin',
-    'elise_c',
-    'ent_c',
-    'canon_c',
-    'riff',
+                'riff',
     'pulse',
   ],
-  okSong = s => inst !== 'chant' || !NOV.includes(s.id);
+  okSong = s => inst !== 'chant' || !(NOV.includes(s.id) || s.full); // pièces pour piano, pas pour la voix
 const label = m => nm(written(m));
 const isFl = e => e.fl && inst !== 'saxo',
   labE = e => (isFl(e) ? nm(written(e.m) + 1) + '♭' : label(e.m));

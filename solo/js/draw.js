@@ -52,6 +52,7 @@ function staff() {
         g += `<line x1="${xb}" x2="${xb}" y1="${TB - 40}" y2="${G ? BB : TB}" stroke="currentColor" stroke-width="1.4" opacity=".75"/><text x="${xb}" y="${TB - 47}" text-anchor="middle" font-size="10" font-family="Lexend" fill="var(--mute)">${bb + 1}</text>`;
       }
     }
+    const lab = {};
     steps[i].n.forEach(e => {
       const w = written(e.m),
         fl = isFl(e),
@@ -97,11 +98,21 @@ function staff() {
       }
       if ([0.375, 0.75, 1.5, 3, 6].some(v => Math.abs(e.d - v) < 1e-6))
         g += `<circle cx="${x + 11}" cy="${y - 2}" r="1.8" fill="${col}"/>`;
-      if (lvl === 'easy' || (i === idx && names())) {
-        const ty = G ? (bass ? H - 3 : H - 17) : H - 3;
-        g += `<text x="${x}" y="${ty}" text-anchor="middle" font-size="11" font-weight="700" font-family="Lexend" fill="${col}">${fl ? nm(w + 1) + '♭' : nm(w)}</text>`;
-      }
+      const row = bass ? 'L' : 'R';
+      (lab[row] = lab[row] || { col, ns: [] }).ns.push([w, fl ? nm(w + 1) + '♭' : nm(w)]);
     });
+    /* nom des notes sous la portée : un accord s'écrit sur une ligne, resserrée pour tenir */
+    if (lvl === 'easy' || (i === idx && names()))
+      for (const row in lab) {
+        const { col, ns } = lab[row],
+          t = ns
+            .sort((a, b) => b[0] - a[0])
+            .map(n => n[1])
+            .join('·'),
+          ty = G ? (row === 'L' ? H - 3 : H - 17) : H - 3,
+          fit = t.length > 6 ? ` textLength="${sp - 4}" lengthAdjust="spacingAndGlyphs"` : '';
+        g += `<text x="${x}" y="${ty}" text-anchor="middle" font-size="${ns.length > 1 ? 10 : 11}"${fit} font-weight="700" font-family="Lexend" fill="${col}">${t}</text>`;
+      }
   }
   s.setAttribute('viewBox', `0 0 ${W} ${H}`);
   s.innerHTML = g;

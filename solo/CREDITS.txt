@@ -6,12 +6,19 @@ originales écrites pour Solo, libres de droits.
 
 Partitions complètes :
 - Mozart, Marche turque (Sonate K. 331, 3e mouvement) ; Scott Joplin, The Entertainer ;
-  Edvard Grieg, Au matin (Peer Gynt, transcription pour piano) ; Johann Pachelbel, Canon en ré.
+  Edvard Grieg, Au matin (Peer Gynt, transcription pour piano) ; Johann Pachelbel, Canon en ré ;
+  Mozart, Sonate K. 545 (1er mouvement) ; Scott Joplin, Maple Leaf Rag.
   Éditions numériques de Craig Stuart Sapp (KernScores / Humdrum), licence Creative Commons
   BY-NC-SA 4.0 : https://creativecommons.org/licenses/by-nc-sa/4.0/
   Ces données converties restent sous la même licence : usage non commercial uniquement.
 - Beethoven, Lettre à Élise (WoO 59) ; Mozart, Petite musique de nuit (K. 525, 1er mouvement,
-  1er violon et violoncelle) : Mutopia Project, domaine public.
+  1er violon et violoncelle) ; Satie, Gymnopédie n° 1 ; Chopin, Préludes op. 28 n° 4 et n° 20 ;
+  Schumann, Rêverie (Scènes d'enfants op. 15 n° 7) ; Petzold, Menuet en sol (BWV Anh. 114) ;
+  Burgmüller, L'Arabesque (op. 100 n° 2) ; Clementi, Sonatine op. 36 n° 1 (1er mouvement) :
+  Mutopia Project, domaine public.
+- Beethoven, Sonate « Clair de lune » op. 27 n° 2, 1er mouvement : Mutopia Project, édition de
+  Stewart Holmes, licence Creative Commons BY-SA 2.5 :
+  https://creativecommons.org/licenses/by-sa/2.5/ (les données converties restent sous cette licence).
 
 Échantillons de piano : Salamander Grand Piano V2, Alexander Holm, CC BY 3.0.
 Polices : Unbounded, Lexend, Noto Music (SIL Open Font License).

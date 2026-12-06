@@ -110,15 +110,24 @@ function home() {
     const st = songStars(s);
     return `<li class="l${s.imp ? 0 : s.l}"><button class="song" data-s="${i}"><span class="badge">${i + 1}</span><span><b>${title(s)}${i === rec ? '<span class="tagn">Suivant</span>' : ''}</b><span class="meta">${s.c} · ${LVN[s.imp ? 0 : s.l]}</span></span><span class="stars" aria-label="${Math.max(0, st)} étoiles sur 3">${[1, 2, 3].map(n => STAR(st >= n)).join('')}</span></button>${s.imp ? `<button class="del" data-del="${i - SONGS.length}" aria-label="Supprimer ${s.t}">×</button>` : ''}</li>`;
   };
+  const group = (h, rows) => (rows ? `<li class="lvh">${h}</li>` + rows : '');
   $('pl').innerHTML =
     [1, 2, 3, 4]
       .map(v => {
         const r = SONGS.map((s, i) =>
-          s.l === v && !s.bonus && !s.mod && okSong(s) ? row(s, i) : ''
+          s.l === v && !s.bonus && !s.mod && !s.full && okSong(s) ? row(s, i) : ''
         ).join('');
         return r ? `<li class="lvh">${LVN[v]}</li>` + r : '';
       })
       .join('') +
+    group(
+      'Pièces complètes, deux mains',
+      SONGS.map((s, i) => [s, i])
+        .filter(([s]) => s.full && !s.bonus && okSong(s))
+        .sort(([a], [b]) => a.l - b.l)
+        .map(([s, i]) => row(s, i))
+        .join('')
+    ) +
     '<li class="lvh">Styles modernes</li>' +
     SONGS.map((s, i) => (s.mod && okSong(s) ? row(s, i) : '')).join('') +
     '<li class="lvh">Pièces bonus</li>' +
