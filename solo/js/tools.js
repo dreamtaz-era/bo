@@ -226,6 +226,7 @@ function immToggle() {
    ce qui marche aussi quand la rotation de l'écran est bloquée. */
 const LAND_MQ = matchMedia('(orientation: landscape) and (max-height: 520px)');
 const isLay = () => document.body.classList.contains('lay');
+const layW = () => parseFloat(document.body.style.getPropertyValue('--lw')) || innerWidth; // largeur vue par l'élève
 function applyLayout() {
   const B = document.body,
     play = !$('play').hidden,

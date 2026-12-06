@@ -126,6 +126,7 @@ let SPD = 1,
   playing = null,
   rollPos = 0,
   rollRaf = 0,
+  rollZoom = 0,
   lsT = 0,
   lsFrom = 0,
   lsBeat = 1;
@@ -134,6 +135,7 @@ function rollLoop() {
   const cv = $('roll');
   if (!cv) return;
   rollPos = steps[idx] ? steps[idx].t - 2 : 0;
+  rollZoom = 0;
   const draw = () => {
     if ($('play').hidden || !cv.isConnected) return;
     const kb = $('kb'),
@@ -158,30 +160,45 @@ function rollLoop() {
           ? steps[idx].t
           : total;
     rollPos = running || playing ? tgt : rollPos + (tgt - rollPos) * 0.16;
-    const pxb = Math.max(50, H / 4.2);
+    // pixels par temps : en paysage on garde au moins 3 temps et demi visibles au-dessus du clavier
+    /* zoom : en mode guidé, les passages rapides s'étirent pour que chaque note garde la place
+       d'afficher son nom (et son doigté) ; en mode Pro la vitesse de chute reste fixe */
+    let pxb = isLay() ? Math.max(46, H / 3.4) : Math.max(50, H / 4.2);
+    if (lvl !== 'pro') {
+      const nx = steps.slice(idx, idx + 8).flatMap(s => s.n),
+        md = Math.max(0.25, Math.min(1, ...nx.map(e => e.d))),
+        need = (nx.some(e => e.f) ? 46 : 26) / md;
+      pxb = Math.max(pxb, Math.min(need, H / 1.8));
+    }
+    rollZoom = rollZoom ? rollZoom + (pxb - rollZoom) * 0.08 : pxb;
+    pxb = rollZoom;
+    const ahead = H / pxb;
     const keys = {};
     kb.querySelectorAll('[data-m]').forEach(
       k =>
         (keys[k.dataset.m] = { x: k.offsetLeft, w: k.offsetWidth, b: k.classList.contains('bkk') })
     );
-    x.fillStyle = '#140e2b';
+    x.fillStyle = '#120c26';
     x.fillRect(0, 0, W, H);
+    /* couloirs : touches noires un peu plus sombres, un trait discret à chaque Do */
     for (const m in keys) {
       const k = keys[m];
       if (k.b) {
-        x.fillStyle = 'rgba(255,255,255,.035)';
+        x.fillStyle = 'rgba(0,0,0,.22)';
         x.fillRect(k.x, 0, k.w, H);
       }
       if (m % 12 === 0) {
-        x.fillStyle = 'rgba(255,255,255,.12)';
+        x.fillStyle = 'rgba(255,255,255,.09)';
         x.fillRect(k.x, 0, 1, H);
       }
     }
-    for (let b = Math.floor(rollPos); b < rollPos + H / pxb + 1; b++) {
+    /* temps et barres de mesure */
+    for (let b = Math.floor(rollPos); b < rollPos + ahead + 1; b++) {
       const y = H - (b - rollPos) * pxb;
-      x.fillStyle = isBar(b) ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.035)';
+      x.fillStyle = isBar(b) ? 'rgba(255,255,255,.11)' : 'rgba(255,255,255,.03)';
       x.fillRect(0, y, W, 1);
     }
+    x.textAlign = 'center';
     steps.forEach((st, i) =>
       st.n.forEach(e => {
         const k = keys[e.m];
@@ -194,58 +211,70 @@ function rollLoop() {
           hit = c && got.has(e.m),
           lh = e.h === 'L' && isPiano() && hands === 'both';
         const col = hit ? '25,195,125' : ncol(e.m, lh),
-          pad = k.b ? 1 : 2.5,
+          pad = k.b ? 1 : 2,
           h = Math.max(8, yb - yt),
-          w = k.w - pad * 2;
-        x.globalAlpha = past ? 0.2 : 1;
+          w = k.w - pad * 2,
+          r = Math.min(9, w / 2.6, h / 2);
+        /* les notes lointaines sont plus discrètes : l'œil va vers celles qui arrivent */
+        const near = Math.max(0, Math.min(1, 1 - (e.t - rollPos) / ahead));
+        x.globalAlpha = past ? 0.14 : c ? 1 : 0.62 + 0.38 * near;
         if (c || (NEON() && !past)) {
           x.shadowColor = `rgb(${col})`;
-          x.shadowBlur = c ? 18 : 10;
+          x.shadowBlur = c ? 20 : 10;
         }
         const gr = x.createLinearGradient(0, yt, 0, yt + h);
-        gr.addColorStop(0, `rgba(${col},.85)`);
+        gr.addColorStop(0, `rgba(${col},.78)`);
         gr.addColorStop(1, `rgb(${col})`);
         x.fillStyle = gr;
         x.beginPath();
-        x.roundRect ? x.roundRect(k.x + pad, yt, w, h, 6) : x.rect(k.x + pad, yt, w, h);
+        x.roundRect ? x.roundRect(k.x + pad, yt, w, h, r) : x.rect(k.x + pad, yt, w, h);
         x.fill();
         x.shadowBlur = 0;
         if (c) {
           x.strokeStyle = '#fff';
-          x.lineWidth = 2;
+          x.lineWidth = 2.5;
           x.stroke();
+        } else if (!past && h > 10) {
+          x.fillStyle = 'rgba(255,255,255,.28)'; // reflet sur le haut de la note
+          x.fillRect(k.x + pad + r, yt + 2, Math.max(0, w - 2 * r), 1.5);
         }
         if (e.f && lvl !== 'pro' && !past && h >= 20) {
-          const r = Math.min(9, w / 2 - 1),
+          const rr = Math.min(9, w / 2 - 1),
             cx = k.x + k.w / 2,
-            cy = yt + r + 3;
+            cy = yt + rr + 3;
           x.fillStyle = '#fff';
           x.beginPath();
-          x.arc(cx, cy, r, 0, 7);
+          x.arc(cx, cy, rr, 0, 7);
           x.fill();
           x.fillStyle = `rgb(${col})`;
-          x.font = `700 ${Math.round(r * 1.3)}px Lexend,sans-serif`;
-          x.textAlign = 'center';
+          x.font = `700 ${Math.round(rr * 1.3)}px Lexend,sans-serif`;
           x.textBaseline = 'middle';
           x.fillText(e.f, cx, cy + 1);
           x.textBaseline = 'alphabetic';
         }
-        if (lvl === 'easy' && !past && w >= 16 && h > (e.f ? 42 : 18)) {
+        /* nom de la note, en bas de la note, taille selon la largeur du couloir */
+        const room = h - (e.f && lvl !== 'pro' && h >= 20 ? 2 * Math.min(9, w / 2 - 1) + 6 : 0),
+          fs = Math.round(Math.min(15, w * 0.46, room - 4));
+        if ((lvl === 'easy' || (c && names())) && !past && w >= 11 && fs >= 9) {
+          x.font = `700 ${fs}px Lexend,sans-serif`;
           x.fillStyle = '#fff';
-          x.font = '700 11px Lexend,sans-serif';
-          x.textAlign = 'center';
-          x.fillText(isFl(e) ? nm(e.m + 1) + '♭' : nm(e.m), k.x + k.w / 2, yb - 7);
+          x.shadowColor = 'rgba(0,0,0,.35)';
+          x.shadowBlur = 3;
+          const t = isFl(e) ? nm(e.m + 1) + '♭' : nm(e.m);
+          x.fillText(fs < 12 ? t.replace('#', '♯') : t, k.x + k.w / 2, yb - Math.max(5, fs * 0.45));
+          x.shadowBlur = 0;
         }
         x.globalAlpha = 1;
       })
     );
-    const g = x.createLinearGradient(0, H - 34, 0, H);
+    /* ligne d'arrivée */
+    const g = x.createLinearGradient(0, H - 30, 0, H);
     g.addColorStop(0, 'rgba(255,194,26,0)');
-    g.addColorStop(1, 'rgba(255,194,26,.28)');
+    g.addColorStop(1, 'rgba(255,194,26,.24)');
     x.fillStyle = g;
-    x.fillRect(0, H - 34, W, 34);
+    x.fillRect(0, H - 30, W, 30);
     x.fillStyle = '#ffc21a';
-    x.fillRect(0, H - 3, W, 3);
+    x.fillRect(0, H - 2.5, W, 2.5);
     rollRaf = requestAnimationFrame(draw);
   };
   draw();
@@ -381,7 +410,12 @@ function view() {
     {
       let nw = 0;
       for (let m = lo; m <= hi; m++) if (isW(m)) nw++;
-      const MW = isLay() || innerWidth > innerHeight ? 36 : 22,
+      // touches blanches visibles : en paysage, des touches d'environ 31 px, assez larges pour lire les notes
+      const MW = isLay()
+          ? Math.max(22, Math.min(30, Math.round((layW() - 24) / 31)))
+          : innerWidth > innerHeight
+            ? 36
+            : 22,
         SEM = Math.round((MW * 12) / 7) - 1;
       if (nw > MW) {
         const st0 = steps[Math.min(idx, steps.length - 1)] || steps[0],
@@ -414,7 +448,7 @@ function view() {
       return n;
     };
     let side = 0;
-    while (cnt() < 10) {
+    while (cnt() < (isLay() ? 15 : 10)) {
       if (side++ % 2) {
         a--;
         while (!isW(a)) a--;
@@ -428,7 +462,7 @@ function view() {
     for (let m = a; m <= z; m++) (isW(m) ? W : B).push(m);
     const bw = 60 / W.length;
     if (W.length > 14 && !isLay() && innerHeight > innerWidth) show('rot');
-    v.innerHTML = `<div class="kbw">${hasFing() ? '<canvas id="roll" aria-label="Notes qui tombent"></canvas>' : ''}<div class="kb" id="kb">${W.map(m => `<button class="wk" data-m="${m}" aria-label="${nm(m)}${oc(m)}">${lvl === 'easy' && W.length <= 15 ? nm(m) : m % 12 === 0 ? 'Do' : ''}</button>`).join('')}${B.map(
+    v.innerHTML = `<div class="kbw">${hasFing() ? '<canvas id="roll" aria-label="Notes qui tombent"></canvas>' : ''}<div class="kb" id="kb">${W.map(m => `<button class="wk" data-m="${m}" aria-label="${nm(m)}${oc(m)}">${lvl === 'easy' && W.length <= (isLay() ? 30 : 15) ? nm(m) : m % 12 === 0 ? 'Do' : ''}</button>`).join('')}${B.map(
       m => {
         const w = W.filter(x => x < m).length;
         return `<button class="bkk" data-m="${m}" aria-label="${nm(m)}${oc(m)}" style="left:${(w / W.length) * 100 - bw / 2}%;width:${bw}%"></button>`;

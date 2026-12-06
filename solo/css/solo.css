@@ -2521,7 +2521,8 @@ h3,
 /* ---------- jeu en paysage ----------
    body.lay : mise en page paysage du jeu (téléphone tourné, ou bouton Paysage).
    body.land : la page est tournée d'un quart de tour, pour jouer en paysage même si la
-   rotation de l'écran est verrouillée. --lw / --lh = largeur et hauteur vues par l'élève. */
+   rotation de l'écran est verrouillée. --lw / --lh = largeur et hauteur vues par l'élève.
+   Une seule ligne en haut (quitter, note, commandes), tout le reste pour les notes et le clavier. */
 body.land {
   position: fixed;
   top: 0;
@@ -2539,88 +2540,124 @@ body.land.flip {
   transform: rotate(-90deg);
 }
 body.lay #play {
-  min-height: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+  grid-template-rows: 58px auto minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
   height: var(--lh);
+  min-height: 0;
+  padding: 0 12px;
   overflow: hidden auto;
 }
 body.lay[data-inst='piano'] #play {
   overflow: hidden;
 }
-body.lay #play .wrap {
-  max-width: none;
-  padding-left: 14px;
-  padding-right: 14px;
-}
-body.lay .pbar {
-  padding-top: 6px;
-  padding-bottom: 4px;
-  gap: 8px;
+body.lay #play > .pbar,
+body.lay #play > .pm {
+  display: contents;
 }
 body.lay .pbar .ib {
-  width: 38px;
-  height: 38px;
-  min-height: 38px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 12px;
 }
-body.lay .pm {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  column-gap: 14px;
-  min-height: 0;
+body.lay .pbar > [data-go] {
+  grid-area: 1 / 1;
+}
+body.lay #loopb {
+  grid-area: 1 / 4;
+}
+body.lay #landb {
+  grid-area: 1 / 5;
+}
+body.lay #imm {
+  grid-area: 1 / 6;
+}
+/* progression : un trait fin tout en haut de l'écran */
+body.lay .prog {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 0;
+  background: rgba(246, 240, 227, 0.08);
+}
+body.lay .prog i {
+  border-radius: 0;
+  box-shadow: none;
+}
+body.lay #combo {
+  position: absolute;
+  top: 66px;
+  right: 14px;
+  z-index: 3;
 }
 body.lay .stage {
-  grid-area: 1 / 1;
-  padding: 0;
-  gap: 10px;
+  grid-area: 1 / 2;
   flex-wrap: nowrap;
+  gap: 12px;
+  padding: 0;
+  min-width: 0;
+  max-height: 58px;
+  overflow: hidden;
 }
 body.lay .big {
-  font-size: 34px;
+  font-size: 32px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 45%;
-}
-body.lay .stage {
-  max-height: 64px;
-  overflow: hidden;
+  max-width: 42%;
 }
 body.lay .hint {
+  font-size: 15px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-body.lay .pm {
-  overflow: hidden;
-}
+/* commandes : icônes seules, rondes */
 body.lay .ctl {
-  grid-area: 1 / 2;
-  margin: 2px 0 4px;
-  align-self: center;
+  grid-area: 1 / 3;
+  margin: 0;
+  gap: 6px;
 }
 body.lay .ctl .btn {
   flex: none;
+  width: 44px;
   min-height: 40px;
-  flex-direction: row;
-  gap: 6px;
-  padding: 0 12px;
+  height: 40px;
+  padding: 0;
+  gap: 0;
+  font-size: 0;
+  border-radius: 12px;
+}
+body.lay .ctl #spd {
+  width: auto;
+  padding: 0 10px;
+  gap: 4px;
   font-size: 13px;
+  flex-direction: row;
 }
 body.lay #pStaff {
-  grid-area: 2 / 1 / 3 / 3;
-  margin: 2px 0 6px;
+  grid-area: 2 / 1 / 3 / -1;
+  margin: 0 0 6px;
   padding: 2px 6px;
 }
 body.lay #staff {
   max-height: calc(var(--lh) * 0.4);
 }
 body.lay .instp {
-  grid-area: 3 / 1 / 4 / 3;
+  grid-area: 3 / 1 / 4 / -1;
+  align-self: stretch;
   min-height: 0;
-  margin-bottom: 6px;
+  margin: 0 0 8px;
 }
 body.lay[data-inst='piano'] .instp {
   overflow: hidden;
+  border-radius: 18px;
 }
 body.lay #view,
 body.lay .kbw {
@@ -2634,11 +2671,12 @@ body.lay.stf #roll {
   display: none;
 }
 body.lay .kb {
-  height: clamp(84px, calc(var(--lh) * 0.34), 150px);
+  height: clamp(92px, calc(var(--lh) * 0.3), 140px);
 }
 body.lay .next,
 body.lay .tip,
 body.lay #vnote,
+body.lay .legend,
 body.lay .stage .msg {
   display: none !important;
 }
