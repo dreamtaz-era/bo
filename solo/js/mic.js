@@ -83,6 +83,7 @@ async function micStart(cb) {
   MIC.cb = cb;
   if (MIC.on) return true;
   try {
+    audioMode(true);
     ac();
     MIC.stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
@@ -146,6 +147,7 @@ function micStop() {
   if (MIC.stream) MIC.stream.getTracks().forEach(t => t.stop());
   MIC.stream = null;
   MIC.cb = null;
+  audioMode(false);
 }
 
 /* ---------- Basic Pitch (Spotify) : accords reconnus par IA, chargé à la demande ---------- */

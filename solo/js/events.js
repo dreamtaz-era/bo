@@ -199,6 +199,11 @@ document.addEventListener('click', e => {
   if (rule) rule[1](t);
 });
 
+/* son : réveil du moteur audio à chaque geste, et au retour dans l'appli */
+for (const t of ['touchend', 'click', 'keydown'])
+  document.addEventListener(t, () => audioWake(), { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => document.hidden || audioWake(false));
+
 /* curseurs */
 $('lra').addEventListener('input', () => loopPrev());
 $('lrb').addEventListener('input', () => loopPrev());

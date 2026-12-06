@@ -40,6 +40,8 @@ function stopAll() {
     clearTimeout(playing);
     playing = null;
   }
+  unschedule('listen');
+  unschedule('pro');
   busOff('bus');
   busOff('lbus');
 }

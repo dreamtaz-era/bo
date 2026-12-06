@@ -4,16 +4,62 @@
 let AC, MASTER;
 const PW = {},
   KS = {};
+/* iPhone : sans ce réglage, le bouton silencieux coupe le son de l'appli ;
+   avec le micro allumé, il faut le mode « lecture et enregistrement » */
+const audioMode = rec => {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = rec ? 'play-and-record' : 'playback';
+  } catch (e) {}
+};
 const ac = () => {
   if (!AC) {
+    audioMode(MIC.on);
     AC = new (window.AudioContext || window.webkitAudioContext)();
     MASTER = AC.createDynamicsCompressor();
     MASTER.connect(AC.destination);
     setTimeout(smpLoad, 60);
   }
-  if (AC.state === 'suspended') AC.resume();
+  // « interrupted » : iPhone après un appel, une alarme ou un passage en arrière-plan
+  if (AC.state === 'suspended' || AC.state === 'interrupted') AC.resume().catch(() => {});
   return AC;
 };
+/* appelé à chaque geste de l'élève : l'iPhone n'autorise le son qu'après un vrai geste
+   (doigt relevé, clic), et le coupe parfois en cours de route */
+function audioWake(create = true) {
+  if (!AC && !create) return;
+  const c = ac();
+  if (!audioWake.done) {
+    try {
+      const s = c.createBufferSource(); // un son muet joué pendant le geste débloque l'audio
+      s.buffer = c.createBuffer(1, 1, 22050);
+      s.connect(c.destination);
+      s.start(0);
+      audioWake.done = true;
+    } catch (e) {}
+  }
+}
+/* programmation au fil de l'eau : les notes à venir sont confiées au moteur audio par
+   paquets d'une seconde et demie. Tout un morceau d'un coup (plus de 1 000 notes pour une
+   pièce complète) peut faire décrocher le son de l'iPhone. */
+const SCH = {};
+function schedule(key, evs) {
+  unschedule(key);
+  const q = evs.slice().sort((a, b) => a.at - b.at);
+  let i = 0;
+  const pump = () => {
+    const now = AC.currentTime;
+    while (i < q.length && q[i].at < now + 1.5) {
+      q[i].fn(Math.max(0, q[i].at - now));
+      i++;
+    }
+    SCH[key] = i < q.length ? setTimeout(pump, 250) : null;
+  };
+  pump();
+}
+function unschedule(key) {
+  clearTimeout(SCH[key]);
+  SCH[key] = null;
+}
 function ksBuf(m) {
   if (KS[m]) return KS[m];
   const sr = AC.sampleRate,
@@ -222,7 +268,9 @@ function play(m, dur = 0.45, when = 0, tb = inst, o = {}) {
     }
     if (o.acc) ACC.on.push({ m, a: t, z: t + Math.max(dur, 0.3) + 0.15 });
     if (!o.nomute) MIC.mute = Math.max(MIC.mute, end - 0.6);
-  } catch (e) {}
+  } catch (e) {
+    console.warn('son', e);
+  }
 }
 function click(t, acc) {
   const c = ac(),
@@ -243,6 +291,7 @@ function listen() {
   if (playing) {
     clearTimeout(playing);
     playing = null;
+    unschedule('listen');
     busOff('lbus');
     $('listen').textContent = 'Écouter';
     $('listen').classList.remove('stop');
@@ -261,14 +310,25 @@ function listen() {
   ACC.lbus = AC.createGain();
   ACC.lbus.connect(MASTER);
   const lb = ACC.lbus;
+  const base = AC.currentTime + 0.05,
+    evs = [];
   seq.forEach(st =>
-    st.n.forEach(e => play(e.m, e.d * beat * 0.9, (st.t - t0s) * beat, inst, { bus: lb }))
+    st.n.forEach(e =>
+      evs.push({
+        at: base + (st.t - t0s) * beat,
+        fn: w => play(e.m, e.d * beat * 0.9, w, inst, { bus: lb }),
+      })
+    )
   );
   if (accOn())
     ACC.ev.forEach(e => {
       if (e.t >= t0s - 1e-6 || from === 0)
-        play(e.m, e.d * beat * 0.95, Math.max(0, e.t - t0s) * beat, 'piano', { v: 0.55, bus: lb });
+        evs.push({
+          at: base + Math.max(0, e.t - t0s) * beat,
+          fn: w => play(e.m, e.d * beat * 0.95, w, 'piano', { v: 0.55, bus: lb }),
+        });
     });
+  schedule('listen', evs);
   $('listen').textContent = 'Stop';
   $('listen').classList.add('stop');
   let k = 0;

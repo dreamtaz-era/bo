@@ -363,21 +363,23 @@ function proStart() {
   tl = steps.map(s => ({ s: s.t * beat, e: (s.t + s.d) * beat }));
   const T = total * beat;
   const now = AC.currentTime + 0.1,
-    nb = 4 + Math.ceil(total);
-  for (let b = 0; b < nb; b++) click(now + b * beat, b % 4 === 0);
+    nb = 4 + Math.ceil(total),
+    evs = [];
+  for (let b = 0; b < nb; b++)
+    evs.push({ at: now + b * beat, fn: w => click(AC.currentTime + w, b % 4 === 0) });
   if (accOn()) {
     ACC.bus = AC.createGain();
     ACC.bus.connect(MASTER);
-    const z = now + 4 * beat;
+    const z = now + 4 * beat,
+      bus = ACC.bus;
     ACC.ev.forEach(e =>
-      play(e.m, e.d * beat * 0.95, z + e.t * beat - AC.currentTime, 'piano', {
-        v: 0.55,
-        nomute: 1,
-        acc: 1,
-        bus: ACC.bus,
+      evs.push({
+        at: z + e.t * beat,
+        fn: w => play(e.m, e.d * beat * 0.95, w, 'piano', { v: 0.55, nomute: 1, acc: 1, bus }),
       })
     );
   }
+  schedule('pro', evs);
   tS = performance.now() + 100 + 4 * beat * 1000;
   running = true;
   let started = false;
