@@ -741,12 +741,13 @@ const EYE='<svg viewBox="0 0 24 24"><path d="M3 6h18M3 10h18M3 14h18M3 18h18" st
 const EARS={hl:1,same:1,contour:1,noteid:1,interval:1,chordq:1,count:1,dict:1,rhythmear:1,scaleq:1,speed:1};
 const NOTE='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#fff"/><circle cx="17.5" cy="16" r="3" fill="#fff"/></svg>';
 function lesStars(l){const b=store.get('solo-best')||{};let m=-1;for(const k in b)if(k.startsWith(l.inst+'-'+l.id+'-'))m=Math.max(m,b[k]);return m<0?-1:starsOf(m)}
-const unlocked=(L,i)=>i===0||lesStars(L[i-1])>=2;
+const UNLOCK_ALL=true;/* mode test : tout est débloqué */
+const unlocked=(L,i)=>UNLOCK_ALL||i===0||lesStars(L[i-1])>=2;
 function pathView(key=inst,el='path'){const C=COURSE[key],L=C.l,sf=key==='solf';let cur=L.findIndex((l,i)=>unlocked(L,i)&&lesStars(l)<2);if(cur<0)cur=L.length-1;
  const done=L.filter(l=>lesStars(l)>=2).length;
- let h=`${sf?'':`<div class="insts" style="margin-top:16px">${Object.entries(INST).map(([k,v])=>`<button data-i="${k}" aria-pressed="${k===inst}">${ICON[k]}${v.n}</button>`).join('')}</div>`}<div class="pathtop"><b>${sf?'Solfège':INST[inst].n} : ${done} leçon${done>1?'s':''} validée${done>1?'s':''} sur ${L.length}</b><span class="small">Valide une leçon avec 2 étoiles pour débloquer la suivante.</span></div>`;
+ let h=`${sf?'':`<div class="insts" style="margin-top:16px">${Object.entries(INST).map(([k,v])=>`<button data-i="${k}" aria-pressed="${k===inst}">${ICON[k]}${v.n}</button>`).join('')}</div>`}<div class="pathtop"><b>${sf?'Solfège':INST[inst].n} : ${done} leçon${done>1?'s':''} validée${done>1?'s':''} sur ${L.length}</b><span class="small">${UNLOCK_ALL?'Mode test : toutes les unités sont ouvertes.':'Valide une leçon avec 2 étoiles pour débloquer la suivante.'}</span></div>`;
  C.u.forEach((u,ui)=>{const ls=L.filter(l=>l.u===ui),dn=ls.filter(l=>lesStars(l)>=2).length;
-  const far=ui>L[cur].u+1;
+  const far=!UNLOCK_ALL&&ui>L[cur].u+1;
   h+=`<div class="unit${far?' far':''}" style="--uc:${u.c};--uc2:${u.c2}"><div class="uh"><span class="uk">Unité ${ui+1} · ${dn}/${ls.length} leçons${far?' · verrouillée':''}</span><b>${u.t}</b><span>${u.d}</span><div class="up"><i style="width:${dn/ls.length*100}%"></i></div></div>`;
   if(far)return;h+='<div class="nodes">';
   ls.forEach((l,j)=>{const i=l.n-1,open=unlocked(L,i),st=lesStars(l),off=[0,1,2,1,0,-1,-2,-1][j%8]*36,c=i===cur;
