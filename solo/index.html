@@ -299,7 +299,7 @@ function setup(){const s=ALL()[song];$('st').textContent=title(s);$('ss').textCo
 function load(){stopAll();const s=ALL()[song];steps=build();idx=0;got=new Set();errs=0;hits=0;missed={};errAt=0;t0=0;done=false;combo=0;$('res').hidden=true;
  $('pt').textContent=title(s);$('pc').innerHTML=`<span>${INST[inst].n}</span>${isPiano()?`<span>${HANDS[hands]}</span>`:''}<span>${isPiano()?{staff:'Partition',fing:'Notes qui tombent',both:'Partition + notes'}[disp]:DISP[disp]}</span><span>${LVL[lvl]}${lvl==='pro'?' · '+bpm+' bpm':''}</span>`;
  $('pStaff').hidden=!hasStaff();$('play').classList.toggle('ws',hasStaff());$('next').hidden=lvl!=='easy';
- $('ctl').innerHTML=lvl==='pro'?('<button id="start" class="main">Démarrer</button><button id="listen">Écouter</button>'):('<button id="listen" class="main">Écouter</button><button id="restart">Recommencer</button>');
+ $('ctl').innerHTML=lvl==='pro'?('<button id="start" class="main">Démarrer</button><button id="listen">Écouter</button>'):('<button id="listen" class="main">Écouter</button><button id="restart">Rejouer</button>');
  $('ctl').innerHTML+='<button id="mic" aria-pressed="'+micOn+'">Micro</button>'+(navigator.requestMIDIAccess?'<button id="midi" aria-pressed="'+midiOn+'">USB</button>':'');
  msg(lvl==='pro'?'Appuie sur Démarrer : 4 temps de décompte, puis joue en rythme.':grand()&&hands==='both'?'Quand deux touches sont en couleur, appuie sur les deux.':micOn?'Joue la note sur ton instrument.':'Touche l\'instrument pour jouer.');
  view();stage()}
