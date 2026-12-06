@@ -62,7 +62,7 @@ button:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-of
 .stars{display:flex;gap:2px}.stars svg{width:18px;height:18px}
 .tagn{font-size:12px;font-weight:900;color:#fff;background:var(--red);padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
 .del{width:44px;flex:none;border-radius:16px;color:var(--mute);font-size:20px;background:var(--card);border:2px solid var(--line)}
-.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--line);padding:5px;border-radius:18px;margin-top:18px}
+.seg2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--line);padding:5px;border-radius:18px;margin-top:18px}
 .seg2 button{border-radius:14px;font-weight:900;color:var(--mute)}.seg2 button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .pathtop{margin-top:18px;display:grid;gap:2px}.pathtop b{font-size:18px}
 .unit{margin-top:22px}
@@ -94,8 +94,9 @@ button:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-of
     <div><b id="goalT"></b><span id="goalS"></span></div>
   </div>
   <button class="cont" id="cont" hidden><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></span><span><span class="small">Reprendre</span><b id="contT"></b></span><span class="chip" id="contS"></span></button>
-  <div class="seg2" role="tablist"><button role="tab" data-tab="path">Parcours</button><button role="tab" data-tab="songs">Morceaux</button></div>
+  <div class="seg2" role="tablist"><button role="tab" data-tab="path">Parcours</button><button role="tab" data-tab="solf">Solfège</button><button role="tab" data-tab="songs">Morceaux</button></div>
   <div id="tabPath"><div id="path"></div></div>
+  <div id="tabSolf"><div id="solfpath"></div></div>
   <div id="tabSongs">
   <h2 class="sec">Ton instrument</h2>
   <div class="insts" id="tabs" role="group" aria-label="Instrument"></div>
@@ -243,6 +244,36 @@ button:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-of
   <p class="prof" id="prof"></p>
   <div class="rbtns"><button class="btn blue" id="nextl" hidden>Leçon suivante</button><button class="btn primary" id="again">Rejouer</button><button class="btn" data-go="setup">Changer de niveau</button><button class="btn" data-go="home">Retour à l'accueil</button></div>
 </div></div>
+</section>
+
+<style>
+.qm{padding-top:6px;padding-bottom:170px}
+.qtitle{font-size:14px;font-weight:900;color:var(--mute);margin:4px 0 0}
+.qp{font-size:22px;font-weight:900;margin:8px 0 14px;line-height:1.2}
+.qvis{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px;display:grid;justify-items:center;gap:6px;margin-bottom:6px}
+.qvis svg.st{width:100%;max-width:360px;height:auto;color:var(--ink)}
+.playb{width:100px;height:100px;border-radius:50%;background:var(--blue);box-shadow:0 7px 0 var(--blue2);display:grid;place-items:center}
+.playb:active{transform:translateY(5px);box-shadow:0 2px 0 var(--blue2)}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.qopts.one{grid-template-columns:1fr}
+.qo{min-height:58px;border-radius:18px;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-weight:900;font-size:18px;padding:8px 12px}
+.qo:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.qo.ok{background:light-dark(#dcf8ea,#113a28);border-color:var(--grn);color:light-dark(#0b6b43,#7ff0bd);box-shadow:0 4px 0 var(--grn)}
+.qo.no{background:light-dark(#ffe3e3,#3d1515);border-color:var(--bad);color:light-dark(#a31616,#ffb0b0);box-shadow:0 4px 0 var(--bad)}
+.qfoot{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:16px 0 calc(16px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+.qfoot.ok{background:light-dark(#dcf8ea,#113a28);color:light-dark(#0b6b43,#7ff0bd)}.qfoot.no{background:light-dark(#ffe3e3,#3d1515);color:light-dark(#a31616,#ffb0b0)}
+.qfoot .wrap{display:grid;gap:6px}.qfoot b{font-size:22px}
+.qfoot .btn{width:100%;min-height:54px;margin-top:6px;color:#fff}
+.qfoot.ok .btn{background:var(--grn);border-color:var(--grn);box-shadow:0 4px 0 var(--grn2)}.qfoot.no .btn{background:var(--bad);border-color:var(--bad);box-shadow:0 4px 0 #b32222}
+.slide{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;margin-top:8px}
+.slide h2{font-size:26px;margin:4px 0 12px}.slide p{font-size:18px;margin:12px 0 0;line-height:1.5}.slide .qvis{border:0;padding:0;background:none}
+.dots{display:flex;gap:6px;justify-content:center;margin:16px 0}.dots i{width:9px;height:9px;border-radius:9px;background:var(--line)}.dots i.on{width:26px;background:var(--red)}
+.big2{width:100%;min-height:56px;font-size:18px}
+.qres{margin:10px auto 0;animation:none}
+</style>
+<section id="quiz" hidden>
+<header class="pbar wrap"><button class="ib" data-go="home" aria-label="Quitter">✕</button><div class="prog"><i id="qbar"></i></div><span class="chip" id="qscore"></span></header>
+<main class="wrap qm"><p class="qtitle" id="qtitle"></p><div id="qbody"></div></main>
+<div class="qfoot" id="qfoot" hidden><div class="wrap"><b id="qfm"></b><span id="qfs"></span><button class="btn" id="qnext">Continuer</button></div></div>
 </section>
 
 <script>
@@ -394,7 +425,105 @@ const L_SAX=[
  {u:3,t:'Canon de Pachelbel',ref:'canon',d:'Notes longues : travaille ton souffle.'},
  {u:3,t:'La Lettre à Élise',ref:'elise',d:'Le thème célèbre de Beethoven au saxo.'},
  {u:3,t:'The Entertainer',ref:'ent',d:'Ton examen final, plein de swing.'}];
-const COURSE={piano:{u:U_PIANO,l:L_PIANO,p:'les'},guitare:{u:U_GUI,l:L_GUI,p:'gui'},violon:{u:U_VIO,l:L_VIO,p:'vio'},saxo:{u:U_SAX,l:L_SAX,p:'sax'}};
+
+/* Théorie (fiches + quiz) et cours de solfège */
+const TH={
+ notes:{t:'Les 7 notes',sl:[
+  {h:'Seulement 7 noms',p:'Toute la musique occidentale utilise 7 noms de notes : Do, Ré, Mi, Fa, Sol, La, Si. Après Si, on recommence à Do.',v:{n:'C4 D4 E4 F4 G4 A4 B4 C5'}},
+  {h:'L\'octave',p:'Deux notes du même nom séparées par 7 autres forment une octave. Un Do aigu et un Do grave sonnent « pareil », l\'un plus haut que l\'autre.'},
+  {h:'Grave et aigu',p:'Grave = son bas, comme une grosse voix. Aigu = son haut, comme un sifflet. Sur un piano, le grave est à gauche, l\'aigu à droite.'}],
+  q:[{p:'Quelle note vient après Mi ?',a:'Fa',o:['Sol','Ré','Si']},{p:'Après Si, on revient à…',a:'Do',o:['La','Ré','Mi']},{p:'Combien y a-t-il de noms de notes ?',a:'7',o:['5','8','12']},{p:'Deux Do séparés par 7 notes forment…',a:'Une octave',o:['Une gamme','Un accord','Une mesure']},{p:'Quelle note vient avant Sol ?',a:'Fa',o:['La','Mi','Do']},{p:'Un son grave est…',a:'Bas',o:['Haut','Fort','Rapide']}]},
+ staff:{t:'Lire la portée',sl:[
+  {h:'La portée',p:'La musique s\'écrit sur 5 lignes, la portée. Une note se pose sur une ligne ou entre deux lignes (dans un interligne). Plus elle est haute, plus elle est aiguë.',v:{n:'E4 F4 G4 A4 B4 C5 D5'}},
+  {h:'La clé de sol',p:'La clé de sol s\'enroule autour de la 2e ligne en partant du bas : cette ligne, c\'est le Sol. Toutes les autres notes se lisent à partir de lui.',v:{n:'G4:4'}},
+  {h:'Une astuce pour retenir',p:'Les lignes, de bas en haut : Mi, Sol, Si, Ré, Fa. Les interlignes : Fa, La, Do, Mi.',v:{n:'E4 G4 B4 D5 F5'}},
+  {h:'Les lignes en plus',p:'Pour les notes plus graves ou plus aiguës, on ajoute de petites lignes. Le Do du milieu du piano est sur la première petite ligne sous la portée.',v:{n:'C4:2 A5:2'}}],
+  q:[{gen:'read',notes:['E4','G4','B4','D5','F5']},{gen:'read',notes:['F4','A4','C5','E5']},{gen:'read',notes:['C4','D4','G4']},{p:'Combien de lignes a une portée ?',a:'5',o:['4','6','7']},{p:'La clé de sol indique la note sur la…',a:'2e ligne',o:['1re ligne','3e ligne','5e ligne']},{p:'Une note plus haute sur la portée est…',a:'Plus aiguë',o:['Plus grave','Plus longue','Plus forte']}]},
+ rhythm:{t:'Les durées',sl:[
+  {h:'Le temps',p:'La musique avance au rythme d\'un battement régulier : le temps. On le compte comme on tape du pied : 1, 2, 3, 4.'},
+  {h:'Les figures',p:'Ronde = 4 temps. Blanche = 2 temps. Noire = 1 temps. Croche = un demi-temps (2 croches dans une noire).',v:{n:'B4:4 B4:2 B4 B4:.5'}},
+  {h:'Le point',p:'Un point après une note ajoute la moitié de sa durée. Une blanche pointée dure 2 + 1 = 3 temps.',v:{n:'B4:3'}},
+  {h:'La mesure',p:'Les temps sont groupés en mesures. En 4/4 : 4 temps par mesure (la plupart des chansons). En 3/4 : 3 temps, comme une valse ou Greensleeves.'}],
+  q:[{p:'Une blanche dure…',a:'2 temps',o:['1 temps','4 temps','3 temps']},{p:'Combien de croches dans une noire ?',a:'2',o:['1','3','4']},{p:'Une blanche pointée dure…',a:'3 temps',o:['2 temps','4 temps','2,5 temps']},{p:'Une ronde vaut combien de noires ?',a:'4',o:['2','3','8']},{p:'En 3/4, une mesure contient…',a:'3 temps',o:['4 temps','2 temps','6 temps']},{gen:'sym'},{gen:'sym'}]},
+ alter:{t:'Dièses et bémols',sl:[
+  {h:'Le demi-ton',p:'Le demi-ton est la plus petite distance entre deux notes : d\'une touche du piano à sa voisine directe, blanche ou noire.'},
+  {h:'Le dièse ♯',p:'Le dièse monte la note d\'un demi-ton. Fa♯ est la touche noire juste à droite du Fa.',v:{n:'F4:2 F#4:2'}},
+  {h:'Le bémol ♭',p:'Le bémol descend la note d\'un demi-ton. Si♭ est la touche noire juste à gauche du Si. Do♯ et Ré♭ sont la même touche.'},
+  {h:'Les exceptions',p:'Entre Mi et Fa, et entre Si et Do, il n\'y a pas de touche noire : ce sont déjà des demi-tons.'}],
+  q:[{p:'Le dièse…',a:'Monte d\'un demi-ton',o:['Descend d\'un demi-ton','Monte d\'un ton','Allonge la note']},{p:'Le bémol…',a:'Descend d\'un demi-ton',o:['Monte d\'un demi-ton','Descend d\'une octave','Raccourcit la note']},{p:'Entre Mi et Fa, il y a…',a:'Un demi-ton',o:['Un ton','Deux tons','Une touche noire']},{p:'Do♯ est la même touche que…',a:'Ré♭',o:['Do♭','Si♯','Ré♯']},{p:'Où se trouve Fa♯ sur le piano ?',a:'Juste à droite du Fa',o:['Juste à gauche du Fa','Juste à droite du Sol','Sur le Mi']}]},
+ scale:{t:'Les gammes',sl:[
+  {h:'Une gamme',p:'Une gamme, ce sont les notes rangées de la plus grave à la plus aiguë, d\'un Do au Do suivant par exemple. Une mélodie « en Do » utilise surtout ces notes.',v:{n:'C4 D4 E4 F4 G4 A4 B4 C5'}},
+  {h:'La recette majeure',p:'Toute gamme majeure suit la même suite d\'écarts : ton, ton, demi-ton, ton, ton, ton, demi-ton.'},
+  {h:'Do et Sol',p:'La gamme de Do majeur n\'a que des touches blanches. Si on part de Sol avec la même recette, le Fa doit devenir Fa♯.',v:{n:'G4 A4 B4 C5 D5 E5 F#5 G5'}}],
+  q:[{p:'Combien de notes différentes dans une gamme majeure ?',a:'7',o:['5','8','12']},{p:'La gamme de Do majeur utilise…',a:'Que des touches blanches',o:['Que des touches noires','Un Fa♯','Un Si♭']},{p:'Quelle altération dans la gamme de Sol majeur ?',a:'Fa♯',o:['Si♭','Do♯','Aucune']},{p:'Les 2 premiers écarts d\'une gamme majeure sont…',a:'Ton, ton',o:['Demi-ton, ton','Ton, demi-ton','Demi-ton, demi-ton']},{p:'Où sont les demi-tons dans la gamme de Do ?',a:'Mi-Fa et Si-Do',o:['Do-Ré et Fa-Sol','Ré-Mi et La-Si','Sol-La et Do-Ré']}]},
+ chords:{t:'Comment est fait un accord',sl:[
+  {h:'L\'accord parfait',p:'Un accord, c\'est au moins 3 notes jouées ensemble. L\'accord de base empile une note sur deux : Do, (Ré), Mi, (Fa), Sol.',v:{n:'C4+E4+G4:4'}},
+  {h:'Ses 3 notes',p:'La note de départ s\'appelle la fondamentale, puis viennent la tierce et la quinte. Do majeur = Do-Mi-Sol. Sol majeur = Sol-Si-Ré.'},
+  {h:'Majeur ou mineur',p:'Tout se joue sur la tierce. Majeur (4 demi-tons) sonne joyeux. Mineur (3 demi-tons) sonne triste. La mineur = La-Do-Mi.',v:{n:'A3+C4+E4:4'}}],
+  q:[{p:'Les notes de l\'accord de Do majeur ?',a:'Do – Mi – Sol',o:['Do – Ré – Mi','Do – Fa – La','Do – Mi♭ – Sol']},{p:'Les notes de l\'accord de Sol majeur ?',a:'Sol – Si – Ré',o:['Sol – La – Si','Sol – Do – Mi','Sol – Si♭ – Ré']},{p:'Les notes de La mineur ?',a:'La – Do – Mi',o:['La – Do♯ – Mi','La – Ré – Fa','La – Si – Do']},{p:'Majeur et mineur se distinguent par…',a:'La tierce',o:['La fondamentale','La quinte','Le rythme']},{p:'Un accord mineur sonne plutôt…',a:'Triste',o:['Joyeux','Faux','Fort']}]},
+ bass:{t:'La clé de fa',sl:[
+  {h:'Pour les sons graves',p:'La main gauche du piano lit en clé de fa. Ses deux points entourent la 4e ligne : cette ligne, c\'est le Fa.',v:{n:'F3:4',c:'F'}},
+  {h:'Les lignes',p:'En clé de fa, les lignes de bas en haut sont : Sol, Si, Ré, Fa, La. Les interlignes : La, Do, Mi, Sol.',v:{n:'G2 B2 D3 F3 A3',c:'F'}},
+  {h:'Le Do du milieu',p:'Le Do du milieu du piano est sur la petite ligne au-dessus de la portée en clé de fa, et sous la portée en clé de sol. C\'est le même Do.',v:{n:'C4:4',c:'F'}}],
+  q:[{gen:'read',clef:'F',notes:['G2','B2','D3','F3','A3']},{gen:'read',clef:'F',notes:['A2','C3','E3','G3']},{gen:'read',clef:'F',notes:['C3','F3','C4']},{p:'La clé de fa indique le Fa sur la…',a:'4e ligne',o:['2e ligne','3e ligne','5e ligne']},{p:'Au piano, la clé de fa sert surtout à…',a:'La main gauche',o:['La main droite','Les pédales','Le tempo']}]},
+ tab:{t:'Tablatures et diagrammes',sl:[
+  {h:'La tablature',p:'6 lignes = les 6 cordes. La ligne du haut est la corde la plus fine (Mi aigu). Un chiffre indique la case à jouer, 0 = corde à vide.'},
+  {h:'Le diagramme d\'accord',p:'On dessine le manche debout : les traits verticaux sont les cordes (Mi grave à gauche), les points sont les doigts. O = corde à vide, X = ne pas jouer.'},
+  {h:'Les doigts',p:'Main gauche : 1 index, 2 majeur, 3 annulaire, 4 auriculaire. En première position, le doigt correspond souvent au numéro de case.'}],
+  q:[{p:'En tablature, la ligne du haut est…',a:'La corde de Mi aigu',o:['La corde de Mi grave','La corde de Sol','La corde de La']},{p:'Le chiffre 0 en tablature veut dire…',a:'Corde à vide',o:['Ne pas jouer','Case 10','Silence']},{p:'Sur un diagramme d\'accord, X veut dire…',a:'Ne pas jouer cette corde',o:['Jouer à vide','Barré','Case 10']},{p:'Le doigt 3 est…',a:'L\'annulaire',o:['L\'index','Le majeur','Le pouce']},{p:'Combien de cordes a une guitare classique ?',a:'6',o:['4','5','12']}]},
+ vio:{t:'Le violon et l\'archet',sl:[
+  {h:'Les 4 cordes',p:'De la plus grave à la plus aiguë : Sol, Ré, La, Mi. Chaque corde est une quinte au-dessus de la précédente.',v:{n:'G3 D4 A4 E5'}},
+  {h:'Les doigts',p:'Le pouce ne joue pas. 1 index, 2 majeur, 3 annulaire, 4 auriculaire. Le 4e doigt donne la même note que la corde à vide suivante.'},
+  {h:'L\'archet',p:'Tiré = l\'archet part vers la droite. Poussé = il revient vers la gauche. Une note longue utilise beaucoup d\'archet, une note courte un petit morceau.'}],
+  q:[{p:'Les cordes du violon, du grave à l\'aigu ?',a:'Sol – Ré – La – Mi',o:['Mi – La – Ré – Sol','Do – Sol – Ré – La','Sol – Do – Mi – La']},{p:'Les cordes sont espacées d\'une…',a:'Quinte',o:['Tierce','Octave','Quarte']},{p:'« Tiré » veut dire que l\'archet va…',a:'Vers la droite',o:['Vers la gauche','Vers le haut','Nulle part']},{p:'Le 4e doigt sur la corde de La donne…',a:'Mi',o:['Ré','Fa','Sol']},{p:'Le violon se lit en…',a:'Clé de sol',o:['Clé de fa','Clé d\'ut','Tablature']}]},
+ sax:{t:'Un instrument transpositeur',sl:[
+  {h:'Écrit et entendu',p:'Le saxophone alto est en Mi♭ : quand tu lis et joues un Do, on entend un Mi♭. Les partitions de saxo sont écrites pour ça.'},
+  {h:'Pourquoi ?',p:'Grâce à ça, tous les saxophones (soprano, alto, ténor) utilisent les mêmes doigtés pour les mêmes notes écrites. Dans Solo, les noms affichés sont les notes écrites.'},
+  {h:'Le son',p:'Le son vient de l\'anche qui vibre contre le bec. Lèvres fermes, souffle régulier avec le ventre. La clé d\'octave, au pouce gauche, fait monter d\'une octave.'}],
+  q:[{p:'Le saxophone alto est en…',a:'Mi♭',o:['Do','Si♭','Fa']},{p:'Un Do écrit au sax alto sonne…',a:'Mi♭',o:['Do','Si♭','La']},{p:'La clé d\'octave se joue avec…',a:'Le pouce gauche',o:['Le pouce droit','L\'index gauche','Le petit doigt']},{p:'Le son du saxo vient de…',a:'L\'anche',o:['La clé d\'octave','Le pavillon','Les tampons']},{p:'Le souffle doit venir…',a:'Du ventre',o:['Des joues','De la gorge','Du nez']}]}
+};
+const thItem=(k,u)=>({u,t:TH[k].t,th:1,sl:TH[k].sl,q:TH[k].q,d:'Fiches et quiz.'});
+function insTh(L,list){[...list].reverse().sort((a,b)=>b[0]-a[0]).forEach(([at,k])=>{const u=(L[at]||L[L.length-1]).u;L.splice(at,0,thItem(k,u))})}
+insTh(L_PIANO,[[0,'notes'],[5,'staff'],[5,'rhythm'],[10,'bass'],[16,'chords'],[21,'scale'],[21,'alter']]);
+insTh(L_GUI,[[0,'notes'],[0,'tab'],[5,'staff'],[5,'rhythm'],[10,'chords'],[23,'scale'],[23,'alter']]);
+insTh(L_VIO,[[0,'notes'],[0,'vio'],[5,'staff'],[9,'rhythm'],[12,'scale'],[16,'alter']]);
+insTh(L_SAX,[[0,'notes'],[0,'sax'],[4,'staff'],[4,'rhythm'],[8,'scale'],[12,'alter']]);
+
+const U_SOLF=[
+ {t:'Lire en clé de sol',d:'Reconnaître les notes sur la portée.',c:'#19c37d',c2:'#0f9a60'},
+ {t:'Lire en clé de fa',d:'Les notes graves de la main gauche.',c:'#2f6bff',c2:'#1b4fd6'},
+ {t:'Le rythme',d:'Figures de notes et nombre de temps.',c:'#ffb000',c2:'#c98a00'},
+ {t:'Oreille : grave et aigu',d:'Comparer deux sons.',c:'#ff3d8b',c2:'#c4155f'},
+ {t:'Oreille : les notes',d:'Reconnaître une note à partir du Do.',c:'#8a4dff',c2:'#6a2fe0'},
+ {t:'Oreille : les intervalles',d:'Mesurer l\'écart entre deux notes.',c:'#00b3c7',c2:'#008a99'},
+ {t:'Oreille : les accords',d:'Majeur, mineur et nombre de notes.',c:'#ff7a1a',c2:'#d65c00'},
+ {t:'Dictée musicale',d:'Retrouver une petite mélodie.',c:'#ff5a36',c2:'#d9401c'}];
+const IV=[[2,'Seconde'],[4,'Tierce'],[5,'Quarte'],[7,'Quinte'],[9,'Sixte'],[12,'Octave']];
+const L_SOLF=[
+ {u:0,t:'Notes sur les lignes',gen:'read',notes:['E4','G4','B4','D5','F5'],d:'Mi, Sol, Si, Ré, Fa : les 5 lignes de bas en haut.'},
+ {u:0,t:'Notes dans les interlignes',gen:'read',notes:['F4','A4','C5','E5'],d:'Fa, La, Do, Mi : les 4 interlignes.'},
+ {u:0,t:'Toute la clé de sol',gen:'read',notes:['C4','D4','E4','F4','G4','A4','B4','C5','D5','E5','F5','G5'],d:'Lignes, interlignes et petites lignes en plus.'},
+ {u:1,t:'Clé de fa : les lignes',gen:'read',clef:'F',notes:['G2','B2','D3','F3','A3'],d:'Sol, Si, Ré, Fa, La.'},
+ {u:1,t:'Clé de fa : les interlignes',gen:'read',clef:'F',notes:['A2','C3','E3','G3'],d:'La, Do, Mi, Sol.'},
+ {u:1,t:'Toute la clé de fa',gen:'read',clef:'F',notes:['E2','F2','G2','A2','B2','C3','D3','E3','F3','G3','A3','B3','C4'],d:'Avec les petites lignes.'},
+ {u:2,t:'Les figures de notes',gen:'sym',d:'Ronde, blanche, noire, croche : nom et durée.'},
+ {u:2,t:'Compter les temps',gen:'beats',d:'Additionne les durées des notes.'},
+ {u:3,t:'Plus aigu ou plus grave ?',gen:'hl',d:'Écoute deux notes et compare-les.'},
+ {u:3,t:'Pareil ou différent ?',gen:'same',d:'Les deux notes sont-elles identiques ?'},
+ {u:3,t:'Ça monte ou ça descend ?',gen:'contour',d:'Suis le dessin de 3 notes.'},
+ {u:4,t:'Do, Ré ou Mi ?',gen:'noteid',set:['C4','D4','E4'],d:'Tu entends d\'abord le Do, puis la note mystère.'},
+ {u:4,t:'De Do à Sol',gen:'noteid',set:['C4','D4','E4','F4','G4'],d:'5 notes possibles. Chante la gamme dans ta tête.'},
+ {u:4,t:'Toute la gamme',gen:'noteid',set:['C4','D4','E4','F4','G4','A4','B4'],d:'Les 7 notes. Compte les marches depuis le Do.'},
+ {u:5,t:'Seconde ou tierce ?',gen:'interval',iv:[2,4],d:'Une seconde = notes voisines (Do-Ré). Une tierce saute une note (Do-Mi).'},
+ {u:5,t:'Quarte, quinte ou octave ?',gen:'interval',iv:[5,7,12],d:'L\'octave sonne « pareil en plus aigu », la quinte est très ouverte.'},
+ {u:5,t:'Tous les intervalles',gen:'interval',iv:[2,4,5,7,9,12],d:'Astuce : associe chaque intervalle au début d\'une chanson que tu connais.'},
+ {u:6,t:'Majeur ou mineur ?',gen:'chordq',d:'Majeur sonne joyeux, mineur sonne triste.'},
+ {u:6,t:'Combien de notes ?',gen:'count',d:'Une, deux ou trois notes jouées en même temps ?'},
+ {u:7,t:'Dictée de 3 notes',gen:'dict',len:3,pool:['C4','D4','E4','F4','G4'],d:'Écoute la mélodie et retrouve-la.'},
+ {u:7,t:'Dictée de 4 notes',gen:'dict',len:4,pool:['C4','D4','E4','F4','G4','A4','B4','C5'],d:'Plus longue, sur toute la gamme.'}];
+const COURSE_SOLF={u:U_SOLF,l:L_SOLF,p:'sol'};
+
+const COURSE={solf:COURSE_SOLF,piano:{u:U_PIANO,l:L_PIANO,p:'les'},guitare:{u:U_GUI,l:L_GUI,p:'gui'},violon:{u:U_VIO,l:L_VIO,p:'vio'},saxo:{u:U_SAX,l:L_SAX,p:'sax'}};
 const LES=[];
 for(const k in COURSE){const C=COURSE[k];C.l=C.l.map((l,i)=>{const r=l.ref&&SONGS.find(s=>s.id===l.ref);const o={...l,inst:k,id:C.p+(i+1),les:1,n:i+1,c:C.u[l.u].t,hands:l.hands||'right',l:l.u<2?1:l.u<4?2:3,...(r?{s:r.s,lh:r.lh}:{})};o.g=LES.length;LES.push(o);return o})}
 
@@ -444,18 +573,22 @@ function songStars(s){const b=store.get('solo-best')||{};let m=-1;for(const k in
 /* parcours */
 const LOCK='<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>';
 const CROWN='<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#ffc21a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+const BOOK='<svg viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z" fill="#fff"/><path d="M12 6v14" stroke="#000" stroke-width="1.5" opacity=".25"/></svg>';
+const EAR='<svg viewBox="0 0 24 24"><path d="M7 10a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-5 1" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M10 10a2 2 0 014 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const EYE='<svg viewBox="0 0 24 24"><path d="M3 6h18M3 10h18M3 14h18M3 18h18" stroke="#fff" stroke-width="1.6" opacity=".7"/><ellipse cx="11" cy="14" rx="3.3" ry="2.5" fill="#fff" transform="rotate(-20 11 14)"/><path d="M14 13V3" stroke="#fff" stroke-width="2"/></svg>';
+const EARS={hl:1,same:1,contour:1,noteid:1,interval:1,chordq:1,count:1,dict:1};
 const NOTE='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#fff"/><circle cx="17.5" cy="16" r="3" fill="#fff"/></svg>';
 function lesStars(l){const b=store.get('solo-best')||{};let m=-1;for(const k in b)if(k.startsWith(l.inst+'-'+l.id+'-'))m=Math.max(m,b[k]);return m<0?-1:starsOf(m)}
 const unlocked=(L,i)=>i===0||lesStars(L[i-1])>=2;
-function pathView(){const C=COURSE[inst],L=C.l;let cur=L.findIndex((l,i)=>unlocked(L,i)&&lesStars(l)<2);if(cur<0)cur=L.length-1;
+function pathView(key=inst,el='path'){const C=COURSE[key],L=C.l,sf=key==='solf';let cur=L.findIndex((l,i)=>unlocked(L,i)&&lesStars(l)<2);if(cur<0)cur=L.length-1;
  const done=L.filter(l=>lesStars(l)>=2).length;
- let h=`<div class="insts" style="margin-top:16px">${Object.entries(INST).map(([k,v])=>`<button data-i="${k}" aria-pressed="${k===inst}">${ICON[k]}${v.n}</button>`).join('')}</div><div class="pathtop"><b>${INST[inst].n} : ${done} leçon${done>1?'s':''} validée${done>1?'s':''} sur ${L.length}</b><span class="small">Valide une leçon avec 2 étoiles pour débloquer la suivante.</span></div>`;
+ let h=`${sf?'':`<div class="insts" style="margin-top:16px">${Object.entries(INST).map(([k,v])=>`<button data-i="${k}" aria-pressed="${k===inst}">${ICON[k]}${v.n}</button>`).join('')}</div>`}<div class="pathtop"><b>${sf?'Solfège':INST[inst].n} : ${done} leçon${done>1?'s':''} validée${done>1?'s':''} sur ${L.length}</b><span class="small">Valide une leçon avec 2 étoiles pour débloquer la suivante.</span></div>`;
  C.u.forEach((u,ui)=>{const ls=L.filter(l=>l.u===ui),dn=ls.filter(l=>lesStars(l)>=2).length;
   h+=`<div class="unit" style="--uc:${u.c};--uc2:${u.c2}"><div class="uh"><span class="uk">Unité ${ui+1} · ${dn}/${ls.length}</span><b>${u.t}</b><span>${u.d}</span><div class="up"><i style="width:${dn/ls.length*100}%"></i></div></div><div class="nodes">`;
   ls.forEach((l,j)=>{const i=l.n-1,open=unlocked(L,i),st=lesStars(l),off=[0,1,2,1,0,-1,-2,-1][j%8]*36,c=i===cur;
-   h+=`<div class="node" style="transform:translateX(${off}px)">${c?'<span class="here">'+(st<0?'Commencer':'À valider')+'</span>':''}<button class="nb${open?'':' lock'}${c?' cur':''}" ${open?`data-s="${lesIdx(l.g)}"`:'disabled'} aria-label="Leçon ${l.n} : ${l.t}${open?'':', verrouillée'}">${!open?LOCK:st>=3?CROWN:l.ref?NOTE:l.n}</button><span class="nl">${l.t}</span>${open?`<span class="stars sm">${[1,2,3].map(n=>STAR(st>=n)).join('')}</span>`:''}</div>`});
+   h+=`<div class="node" style="transform:translateX(${off}px)">${c?'<span class="here">'+(st<0?'Commencer':'À valider')+'</span>':''}<button class="nb${open?'':' lock'}${c?' cur':''}" ${open?`data-s="${lesIdx(l.g)}"`:'disabled'} aria-label="Leçon ${l.n} : ${l.t}${open?'':', verrouillée'}">${!open?LOCK:st>=3?CROWN:l.th?BOOK:EARS[l.gen]?EAR:l.gen?EYE:l.ref?NOTE:l.n}</button><span class="nl">${l.t}</span>${open?`<span class="stars sm">${[1,2,3].map(n=>STAR(st>=n)).join('')}</span>`:''}</div>`});
   h+='</div></div>'});
- $('path').innerHTML=h}
+ $(el).innerHTML=h}
 
 /* construction du morceau */
 function fitShift(ms,I){const mn=Math.min(...ms),mx=Math.max(...ms);let b=null;
@@ -489,7 +622,7 @@ const cur=()=>steps[idx];
 const todo=()=>cur()?cur().n.filter(e=>!got.has(e.m)):[];
 
 /* écrans */
-function go(v){['home','setup','play'].forEach(s=>$(s).hidden=s!==v);$('res').hidden=true;if(v!=='play')stopAll();if(v==='home')home();if(v==='setup')setup();scrollTo(0,0)}
+function go(v){$('qfoot').hidden=true;['home','setup','play','quiz'].forEach(s=>$(s).hidden=s!==v);$('res').hidden=true;if(v!=='play')stopAll();if(v==='home')home();if(v==='setup')setup();scrollTo(0,0)}
 function stopAll(){running=false;cancelAnimationFrame(raf2);clicks.forEach(o=>{try{o.stop()}catch(e){}});clicks=[];if(playing){clearTimeout(playing);playing=null}}
 function home(){const p=prog();
  $('streak').innerHTML=FLAME+(p.streak||0);$('streak').title='Jours d\'affilée';$('xpc').innerHTML=GEM+p.xp;
@@ -501,8 +634,8 @@ function home(){const p=prog();
  $('tabs').innerHTML=Object.entries(INST).map(([k,v])=>`<button data-i="${k}" aria-pressed="${k===inst}">${ICON[k]}${v.n}</button>`).join('');
  let rec=SONGS.findIndex(s=>songStars(s)<2);
  const row=(s,i)=>{const st=songStars(s);return`<li class="l${s.imp?0:s.l}"><button class="song" data-s="${i}"><span class="badge">${i+1}</span><span><b>${title(s)}${i===rec?'<span class="tagn">Suivant</span>':''}</b><span class="meta">${s.c} · ${LVN[s.imp?0:s.l]}</span></span><span class="stars" aria-label="${Math.max(0,st)} étoiles sur 3">${[1,2,3].map(n=>STAR(st>=n)).join('')}</span></button>${s.imp?`<button class="del" data-del="${i-SONGS.length}" aria-label="Supprimer ${s.t}">×</button>`:''}</li>`};
- $('pl').innerHTML=SONGS.map(row).join('');pathView();
- document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));$('tabPath').hidden=tab!=='path';$('tabSongs').hidden=tab!=='songs';$('pl2').innerHTML=IMP.map((s,j)=>row(s,SONGS.length+j)).join('')}
+ $('pl').innerHTML=SONGS.map(row).join('');pathView();pathView('solf','solfpath');
+ document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));$('tabPath').hidden=tab!=='path';$('tabSolf').hidden=tab!=='solf';$('tabSongs').hidden=tab!=='songs';$('pl2').innerHTML=IMP.map((s,j)=>row(s,SONGS.length+j)).join('')}
 function setup(){const s=ALL()[song];if(s.les){hands=s.hands;inst=s.inst}else hands=uHands;
  $('st').textContent=title(s);$('ss').textContent=s.les?`${INST[s.inst].n} · Unité ${s.u+1} · Leçon ${s.n}${s.inst==='piano'?' · '+HANDS[s.hands]:''}`:`${s.c} · ${INST[inst].n}`;
  $('lesTip').hidden=!s.les;if(s.les)$('lesTip').innerHTML=`<b>Le conseil du prof</b><p>${s.d}</p>${s.rf||s.lf?'<p class="small">Les chiffres sur les notes qui tombent indiquent le doigt à utiliser : 1 = pouce, 2 = index, 3 = majeur, 4 = annulaire, 5 = auriculaire.</p>':''}`;
@@ -625,11 +758,11 @@ function rollLoop(){cancelAnimationFrame(rollRaf);const cv=$('roll');if(!cv)retu
 
 /* son */
 let AC;const ac=()=>{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
-function play(m,dur=.45,when=0){try{const c=ac(),t=c.currentTime+when,f=440*2**((m-69)/12),o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
+function play(m,dur=.45,when=0,tb=inst){try{const c=ac(),t=c.currentTime+when,f=440*2**((m-69)/12),o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
  o.frequency.value=f;lp.type='lowpass';o.connect(lp);lp.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0,t);let end;
- if(inst==='piano'||inst==='guitare'){o.type='triangle';lp.frequency.value=4000;g.gain.linearRampToValueAtTime(inst==='piano'?.3:.4,t+.008);end=t+dur+(inst==='piano'?.7:1);g.gain.exponentialRampToValueAtTime(.001,end)}
- else{o.type='sawtooth';lp.frequency.value=inst==='saxo'?1600:2600;const a=inst==='saxo'?.04:.09;g.gain.linearRampToValueAtTime(.16,t+a);g.gain.setValueAtTime(.16,t+dur);end=t+dur+.12;g.gain.linearRampToValueAtTime(0,end);
-  if(inst==='violon'){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=5.5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.006,t+.25);l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(end)}}
+ if(tb==='piano'||tb==='guitare'){o.type='triangle';lp.frequency.value=4000;g.gain.linearRampToValueAtTime(tb==='piano'?.3:.4,t+.008);end=t+dur+(tb==='piano'?.7:1);g.gain.exponentialRampToValueAtTime(.001,end)}
+ else{o.type='sawtooth';lp.frequency.value=tb==='saxo'?1600:2600;const a=tb==='saxo'?.04:.09;g.gain.linearRampToValueAtTime(.16,t+a);g.gain.setValueAtTime(.16,t+dur);end=t+dur+.12;g.gain.linearRampToValueAtTime(0,end);
+  if(tb==='violon'){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=5.5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.006,t+.25);l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(end)}}
  o.start(t);o.stop(end+.05)}catch(e){}}
 function click(t,acc){const c=ac(),o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1500:1000;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.start(t);o.stop(t+.06);clicks.push(o)}
 
@@ -728,12 +861,78 @@ function readMidi(buf){const d=new DataView(buf);let p=0;const str=n=>{let r='';
  tracks.forEach((tr,k)=>tr.forEach(n=>ev.push({t:q(n.t),m:n.m,d:Math.max(.25,q(n.dt)),h:tracks.length>1?(k===0?'R':k===1?'L':(n.m>=60?'R':'L')):(n.m>=60?'R':'L')})));
  const seen=new Set();return ev.filter(e=>{const k=e.t+'-'+e.m;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.t-b.t)}
 
+/* quiz : théorie et solfège */
+const rnd=a=>a[Math.floor(Math.random()*a.length)],ri=(a,z)=>a+Math.floor(Math.random()*(z-a+1));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function opts(c,pool,n=4){const o=new Set([c]);for(const x of shuf(pool))if(o.size<n&&x!==c)o.add(x);return shuf([...o])}
+const N7=['Do','Ré','Mi','Fa','Sol','La','Si'],fmtB=x=>String(x).replace('.',',');
+function staffSvg(list,clef='G'){const W=320,H=150,B=88,Y=d=>B-(d-(clef==='F'?18:30))*5,mid=clef==='F'?22:34,lo=clef==='F'?16:28,hi=clef==='F'?28:40;let g='';
+ for(let i=0;i<5;i++)g+=`<line x1="6" x2="${W-6}" y1="${B-i*10}" y2="${B-i*10}" stroke="currentColor" opacity=".55"/>`;
+ g+=clef==='F'?`<text x="10" y="${B-16}" font-size="40" font-family="'Noto Music',serif" fill="currentColor">𝄢</text>`:`<text x="8" y="${B+2}" font-size="60" font-family="'Noto Music',serif" fill="currentColor">𝄞</text>`;
+ const sp=Math.min(48,(W-96)/Math.max(1,list.length));
+ list.forEach((e,i)=>{const x=90+i*sp+sp/2;e.ms.forEach(m=>{const d=dia(m),y=Y(d);
+  for(let L=lo;L>=d;L-=2)g+=`<line x1="${x-12}" x2="${x+12}" y1="${Y(L)}" y2="${Y(L)}" stroke="currentColor"/>`;
+  for(let L=hi;L<=d;L+=2)g+=`<line x1="${x-12}" x2="${x+12}" y1="${Y(L)}" y2="${Y(L)}" stroke="currentColor"/>`;
+  g+=`<ellipse cx="${x}" cy="${y}" rx="7" ry="5.2" transform="rotate(-20 ${x} ${y})" fill="${e.d>=2?'var(--card)':'currentColor'}" stroke="currentColor" stroke-width="2.2"/>`;
+  if(SH[((m%12)+12)%12])g+=`<text x="${x-24}" y="${y+5}" font-size="16" fill="currentColor">♯</text>`;
+  if(e.d===1.5||e.d===3)g+=`<circle cx="${x+12}" cy="${y-2}" r="2" fill="currentColor"/>`});
+  if(e.d<4&&e.ms.length){const ds=e.ms.map(dia),top=Math.max(...ds),bot=Math.min(...ds),up=(top+bot)/2<mid,sx=up?x+6.5:x-6.5,y1=up?Y(bot):Y(top),y2=up?Y(top)-32:Y(bot)+32;
+   g+=`<line x1="${sx}" x2="${sx}" y1="${y1}" y2="${y2}" stroke="currentColor" stroke-width="1.8"/>`;
+   if(e.d===.5)g+=`<path d="M${sx} ${y2} q10 ${up?8:-8} 7 ${up?20:-20}" fill="none" stroke="currentColor" stroke-width="2"/>`}});
+ return`<svg class="st" viewBox="0 0 ${W} ${H}" role="img" aria-label="Portée">${g}</svg>`}
+const toList=s=>parse(s).map(n=>({ms:n.ms,d:n.d}));
+const SYM=[['Ronde',4,'4 temps'],['Blanche',2,'2 temps'],['Noire',1,'1 temps'],['Croche',.5,'½ temps'],['Blanche pointée',3,'3 temps']];
+const GEN={
+ read:it=>{const m=toM(rnd(it.notes));return{p:'Quelle est cette note ?',vis:staffSvg([{ms:[m],d:2}],it.clef||'G'),a:nm(m),o:opts(nm(m),N7)}},
+ sym:()=>{const s=rnd(SYM),n=Math.random()<.5;return{p:n?'Comment s\'appelle cette figure ?':'Combien de temps dure cette note ?',vis:staffSvg([{ms:[71],d:s[1]}]),a:n?s[0]:s[2],o:n?opts(s[0],SYM.map(x=>x[0])):opts(s[2],SYM.map(x=>x[2]))}},
+ beats:()=>{const k=ri(2,4),ds=Array.from({length:k},()=>rnd([1,1,2,2,4,.5,3])),tot=ds.reduce((a,b)=>a+b,0),ms=[67,69,71,72,74];
+  return{p:'Combien de temps au total ?',vis:staffSvg(ds.map(d=>({ms:[rnd(ms)],d}))),a:fmtB(tot)+' temps',o:opts(fmtB(tot)+' temps',[tot-2,tot-1,tot-.5,tot+.5,tot+1,tot+2].filter(x=>x>0).map(x=>fmtB(x)+' temps'))}},
+ hl:()=>{const a=ri(55,72),d=rnd([2,3,4,5,7,12])*(Math.random()<.5?-1:1);return{p:'La 2e note est-elle plus aiguë ou plus grave ?',au:[{m:a,t:0,d:.8},{m:a+d,t:1,d:.8}],a:d>0?'Plus aiguë':'Plus grave',o:['Plus grave','Plus aiguë'],one:1}},
+ same:()=>{const a=ri(57,72),s=Math.random()<.45,b=s?a:a+rnd([-2,-1,1,2]);return{p:'Ces deux notes sont-elles pareilles ?',au:[{m:a,t:0,d:.8},{m:b,t:1,d:.8}],a:s?'Pareil':'Différent',o:['Pareil','Différent'],one:1}},
+ contour:()=>{const P=[['Ça monte',1,1],['Ça descend',-1,-1],['Monte puis descend',1,-1],['Descend puis monte',-1,1]],c=rnd(P),a=ri(60,67),b=a+c[1]*ri(2,5),z=b+c[2]*ri(2,5);
+  return{p:'Quel est le dessin de la mélodie ?',au:[{m:a,t:0,d:.55},{m:b,t:.65,d:.55},{m:z,t:1.3,d:.8}],a:c[0],o:P.map(x=>x[0]),one:1}},
+ noteid:it=>{const t=toM(rnd(it.set));return{p:'Voici le Do, puis une note mystère. Laquelle ?',au:[{m:60,t:0,d:.8},{m:t,t:1.2,d:1}],a:nm(t),o:it.set.map(x=>nm(toM(x)))}},
+ interval:it=>{const s=rnd(it.iv),a=ri(55,65),L=IV.filter(x=>it.iv.includes(x[0]));return{p:'Quel est cet intervalle ?',au:[{m:a,t:0,d:.8},{m:a+s,t:1,d:.9}],a:L.find(x=>x[0]===s)[1],o:L.map(x=>x[1])}},
+ chordq:()=>{const r=ri(55,64),mi=Math.random()<.5,t=r+(mi?3:4);return{p:'Cet accord est-il majeur ou mineur ?',au:[{m:r,t:0,d:.45},{m:t,t:.45,d:.45},{m:r+7,t:.9,d:.45},{m:r,t:1.6,d:1.4},{m:t,t:1.6,d:1.4},{m:r+7,t:1.6,d:1.4}],a:mi?'Mineur (triste)':'Majeur (joyeux)',o:['Majeur (joyeux)','Mineur (triste)'],one:1}},
+ count:()=>{const r=ri(52,62),k=ri(1,3),ns=shuf([r,r+4,r+7,r+12]).slice(0,k);return{p:'Combien de notes jouées ensemble ?',au:ns.map(m=>({m,t:0,d:1.5})),a:k+(k>1?' notes':' note'),o:['1 note','2 notes','3 notes'],one:1}},
+ dict:it=>{const P=it.pool.map(toM);let i=ri(0,P.length-1);const seq=[P[i]];let g=0;
+  while(seq.length<it.len&&g++<99){i=Math.max(0,Math.min(P.length-1,i+rnd([-2,-1,1,1,2])));if(P[i]!==seq[seq.length-1])seq.push(P[i])}
+  const txt=s=>s.map(nm).join(' – '),a=txt(seq),o=new Set([a]);g=0;while(o.size<4&&g++<99){const v=[...seq];v[ri(0,v.length-1)]=rnd(P);o.add(txt(v))}
+  return{p:'Quelle mélodie entends-tu ?',au:seq.map((m,j)=>({m,t:j*.7,d:.6})),a,o:shuf([...o]),one:1}}
+};
+let Q=null;
+function openQuiz(it){go('quiz');Q={it,i:0,ok:0,sl:it.sl?0:-1,lock:false};
+ Q.list=it.q?shuf(it.q).map(x=>x.gen?GEN[x.gen](x):{p:x.p,a:x.a,o:shuf([x.a,...x.o])}):Array.from({length:10},()=>GEN[it.gen](it));
+ $('qtitle').textContent=it.t;$('qscore').textContent='';qRender()}
+function qPlay(){const q=Q.list[Q.i];if(q&&q.au){ac();q.au.forEach(n=>play(n.m,n.d,n.t+.05,'piano'))}}
+function qRender(){const it=Q.it,body=$('qbody');$('qfoot').hidden=true;scrollTo(0,0);
+ if(Q.sl>=0){const s=it.sl[Q.sl];$('qbar').style.width='0%';
+  body.innerHTML=`<div class="slide"><span class="small">Fiche ${Q.sl+1} sur ${it.sl.length}</span><h2>${s.h}</h2>${s.v?`<div class="qvis">${staffSvg(toList(s.v.n),s.v.c)}</div>`:''}<p>${s.p}</p></div><div class="dots">${it.sl.map((_,k)=>`<i class="${k===Q.sl?'on':''}"></i>`).join('')}</div><button class="btn primary big2" id="qslide">${Q.sl<it.sl.length-1?'Suivant':'Passer au quiz'}</button>`;
+  if(s.v){ac();toList(s.v.n).forEach((e,k)=>e.ms.forEach(m=>play(m,Math.min(e.d,1)*.6,k*.45+.1,'piano')))}return}
+ const q=Q.list[Q.i];$('qbar').style.width=(Q.i/Q.list.length*100)+'%';$('qscore').textContent=Q.ok+' / '+Q.list.length;Q.lock=false;
+ body.innerHTML=`<p class="qp">${q.p}</p>${q.vis?`<div class="qvis">${q.vis}</div>`:''}${q.au?`<div class="qvis"><button class="playb" id="qplay" aria-label="Réécouter"><svg width="46" height="46" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8a5 5 0 010 8M18.5 5.5a8.5 8.5 0 010 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><span class="small">Touche pour réécouter</span></div>`:''}<div class="qopts${q.one||q.o.some(x=>x.length>14)?' one':''}">${q.o.map((x,k)=>`<button class="qo" data-qo="${k}">${x}</button>`).join('')}</div>`;
+ if(q.au)setTimeout(qPlay,250)}
+function qSlide(){Q.sl++;if(Q.sl>=Q.it.sl.length)Q.sl=-1;qRender()}
+function qAnswer(k){if(Q.lock)return;Q.lock=true;const q=Q.list[Q.i],ok=q.o[k]===q.a;if(ok)Q.ok++;
+ document.querySelectorAll('.qo').forEach((b,j)=>{if(q.o[j]===q.a)b.classList.add('ok');else if(j===k)b.classList.add('no')});
+ const f=$('qfoot');f.className='qfoot '+(ok?'ok':'no');f.hidden=false;$('qfm').textContent=ok?rnd(['Bravo !','Exact !','Parfait !','Bien vu !','Oui !']):'Pas tout à fait';$('qfs').textContent=ok?'':'La bonne réponse : '+q.a;
+ $('qscore').textContent=Q.ok+' / '+Q.list.length;if(!ok&&q.au)setTimeout(qPlay,300)}
+function qNext(){Q.i++;if(Q.i>=Q.list.length)qFinish();else qRender()}
+function qFinish(){$('qfoot').hidden=true;$('qbar').style.width='100%';const it=Q.it,n=Q.list.length,pct=Math.round(Q.ok/n*100),stars=starsOf(pct);
+ const bst=store.get('solo-best')||{},key=it.inst+'-'+it.id+'-q';if(bst[key]==null||pct>bst[key]){bst[key]=pct;store.set('solo-best',bst)}
+ const xp=Q.ok*5+stars*10;addXP(xp);const streak=markDay(),C=COURSE[it.inst],nx=C.l[it.n];
+ $('qbody').innerHTML=`<div class="rcard qres"><div class="bigstars">${[1,2,3].map(k=>STAR(stars>=k)).join('')}</div><h2>${stars===3?'Parfait !':stars===2?'Validé !':stars===1?'Presque !':'À retravailler'}</h2>
+  <div class="stats"><div class="a"><b>${Q.ok}/${n}</b><small>bonnes réponses</small></div><div class="x"><b>+${xp}</b><small>XP gagnés</small></div><div><b>${streak} j</b><small>série</small></div></div>
+  <p class="prof"><strong>Ton prof :</strong> ${stars>=2?(nx?'C\'est validé, la suite est débloquée. ':'Tu as terminé ce parcours. '):'Il faut 80 % de bonnes réponses pour valider. '}${it.th?'Les fiches reviennent à chaque essai : relis-les si besoin.':EARS[it.gen]?'L\'oreille se muscle avec la répétition : quelques minutes chaque jour valent mieux qu\'une heure une fois.':'La lecture devient rapide avec la pratique : refais-le jusqu\'à 3 étoiles.'}</p>
+  <div class="rbtns">${stars>=2&&nx?`<button class="btn blue" data-s="${lesIdx(nx.g)}">Leçon suivante</button>`:''}<button class="btn primary" id="qre">Recommencer</button><button class="btn" data-go="home">Retour à l'accueil</button></div></div>`}
+
 /* évènements */
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.i){inst=t.dataset.i;save();home()}
  else if(t.dataset.del!=null){IMP.splice(+t.dataset.del,1);saveImp();home()}
- else if(t.dataset.s){song=+t.dataset.s;if(t.id==='cont'){const l=store.get('solo-last');if(l&&INST[l.inst]){inst=l.inst;save()}}go('setup')}
+ else if(t.dataset.s){song=+t.dataset.s;if(t.id==='cont'){const l=store.get('solo-last');if(l&&INST[l.inst]){inst=l.inst;save()}}const it=ALL()[song];if(it.q||it.gen)openQuiz(it);else go('setup')}
+ else if(t.dataset.qo!=null)qAnswer(+t.dataset.qo);else if(t.id==='qnext')qNext();else if(t.id==='qplay')qPlay();else if(t.id==='qslide')qSlide();else if(t.id==='qre')openQuiz(Q.it)
  else if(t.dataset.h){uHands=hands=t.dataset.h;save();setup()}
  else if(t.dataset.tab){tab=t.dataset.tab;save();home()}
  else if(t.dataset.d){disp=t.dataset.d;save();setup()}
