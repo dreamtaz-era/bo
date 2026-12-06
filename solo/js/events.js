@@ -180,7 +180,7 @@ const ACTIONS = [
     },
   ],
   ['d', t => ((disp = t.dataset.d), save(), setup())],
-  ['l', t => ((lvl = t.dataset.l), save(), setup())],
+  ['l', t => ((uLvl = lvl = t.dataset.l), save(), setup())],
   ['#go', () => (go('play'), load())],
   ['#listen', () => listen()],
   ['#restart', () => load()],

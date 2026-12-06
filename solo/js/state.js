@@ -91,7 +91,8 @@ const LVL = { easy: 'Facile', mid: 'Intermédiaire', pro: 'Pro' },
 const pref = store.get('solo-pref') || {};
 let inst = INST[pref.inst] ? pref.inst : 'piano', // instrument
   disp = pref.disp || 'fing', // affichage : 'fing' notes/doigté, 'staff' partition, 'both'
-  lvl = pref.lvl || 'easy', // niveau : 'easy' guidé, 'mid', 'pro' en rythme
+  uLvl = pref.lvl || 'easy', // niveau choisi par l'élève : 'easy' guidé, 'mid', 'pro' en rythme
+  lvl = uLvl, // niveau de la partie en cours (une leçon peut en conseiller un autre)
   bpm = pref.bpm || 80, // tempo
   uHands = pref.hands || 'both', // mains choisies
   hands = uHands, // mains de la partie en cours (une leçon peut les imposer)
@@ -118,7 +119,7 @@ let steps = [], // étapes à jouer : { t, d, n: [{ m, h, f… }] }
   clicks = [], // clics de métronome programmés
   total = 0, // durée du morceau, en temps
   gain = 0; // XP gagnés
-const save = () => store.set('solo-pref', { inst, disp, lvl, bpm, hands: uHands, tab });
+const save = () => store.set('solo-pref', { inst, disp, lvl: uLvl, bpm, hands: uHands, tab });
 const isPiano = () => inst === 'piano';
 const grand = () => isPiano() && hands !== 'right';
 const today = () => {

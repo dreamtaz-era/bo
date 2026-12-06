@@ -172,6 +172,7 @@ function setup() {
     }
   } else if (s.rev) hands = s.hands || 'right';
   else hands = uHands;
+  if (!(s.les && s.rl)) lvl = uLvl; // hors leçons conseillées, le niveau choisi reste le même partout
   $('tunask').hidden = isPiano() || inst === 'chant';
   $('voiceSec').hidden = inst !== 'chant';
   {

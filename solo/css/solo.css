@@ -1540,6 +1540,9 @@ body.imm .stage {
 .ov[hidden] {
   display: none;
 }
+.ov.wait {
+  pointer-events: none;
+}
 .rcard {
   position: relative;
   width: min(460px, 100%);

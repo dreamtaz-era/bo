@@ -620,6 +620,10 @@ function finish() {
     b.textContent = 'Démarrer';
     b.classList.remove('stop');
   }
+  // la fenêtre de fin s'ouvre sous le doigt qui vient de jouer la dernière note : elle ignore les
+  // appuis pendant un court instant, sinon le même geste déclenche un de ses boutons
+  $('res').classList.add('wait');
+  setTimeout(() => $('res').classList.remove('wait'), 700);
   show('res');
 }
 

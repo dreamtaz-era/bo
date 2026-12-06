@@ -416,7 +416,6 @@ function planFor(s) {
         g,
         t: 'Main droite seule',
         h: 'right',
-        lv: 'easy',
         a,
         b,
         tip: 'Main droite seule, lentement. Lis chaque note avant de la jouer et respecte les doigtés.',
@@ -426,7 +425,6 @@ function planFor(s) {
         g,
         t: 'Main gauche seule',
         h: 'left',
-        lv: 'easy',
         a,
         b,
         tip: "Main gauche seule : c'est elle qu'on néglige le plus souvent. Elle doit devenir automatique.",
@@ -436,7 +434,6 @@ function planFor(s) {
         g,
         t: 'Mains ensemble',
         h: 'both',
-        lv: 'easy',
         a,
         b,
         tip: 'Assemble les deux mains, sans te presser. Si ça bloque, refais la main qui hésite.',
@@ -447,20 +444,18 @@ function planFor(s) {
         g,
         t: 'Découvrir le passage',
         h: 'right',
-        lv: 'easy',
         a,
         b,
-        tip: 'Joue le passage avec les noms des notes et les repères.',
+        tip: 'Joue le passage lentement, en lisant chaque note.',
       });
       st.push({
         k: 's' + i + 'M',
         g,
-        t: 'Sans les noms des notes',
+        t: 'Le rejouer de mémoire',
         h: 'right',
-        lv: 'mid',
         a,
         b,
-        tip: 'Le même passage, en lisant toi-même. Mémorise-le.',
+        tip: 'Le même passage encore une fois : joue-le sans hésiter, en pensant déjà à la note suivante.',
       });
     }
     if (i > 0)
@@ -469,7 +464,6 @@ function planFor(s) {
         g,
         t: 'Enchaîner les sections 1 à ' + (i + 1),
         h: two ? 'both' : 'right',
-        lv: 'mid',
         a: 0,
         b,
         tip: "Enchaîne ce que tu as appris sans t'arrêter entre les sections : c'est là qu'on fait vraiment un morceau.",
@@ -479,12 +473,11 @@ function planFor(s) {
   st.push({
     k: 'all',
     g,
-    t: 'Tout le morceau, sans aide',
+    t: 'Tout le morceau',
     h: two ? 'both' : 'right',
-    lv: 'mid',
     a: 0,
     b: T,
-    tip: 'Tout le morceau en lisant la partition, sans les noms des notes.',
+    tip: "Tout le morceau d'un bout à l'autre, sans t'arrêter.",
   });
   [60, 80, 100].forEach(v =>
     st.push({
@@ -521,7 +514,7 @@ function planView() {
     }
     const ok = D.includes(x.k),
       n = x.k === nx;
-    h += `<button class="stg${ok ? ' ok' : ''}${n ? ' nx' : ''}" data-stage="${x.k}"><span class="ck">${ok ? '✓' : n ? '<svg width="12" height="12" viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="#fff"/></svg>' : ''}</span><span><b>${x.t}</b><small>${LVL[x.lv]}${x.bpm ? '' : ''} · ${x.tip}</small></span></button>`;
+    h += `<button class="stg${ok ? ' ok' : ''}${n ? ' nx' : ''}" data-stage="${x.k}"><span class="ck">${ok ? '✓' : n ? '<svg width="12" height="12" viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="#fff"/></svg>' : ''}</span><span><b>${x.t}</b><small>${LVL[x.lv || uLvl]} · ${x.tip}</small></span></button>`;
   });
   h += '<div class="rbtns"><button class="btn" id="planx">Fermer</button></div>';
   $('planc').innerHTML = h;
@@ -536,7 +529,7 @@ function stageStart(k) {
   if (!x) return;
   SEG = { on: true, k, a: x.a, b: x.b, tip: x.tip, lab: x.g + ' · ' + x.t };
   if (isPiano()) hands = x.h;
-  lvl = x.lv;
+  lvl = x.lv || uLvl; // le niveau choisi est gardé ; seules les étapes en rythme passent en Pro
   if (x.bpm) bpm = x.bpm;
   go('play');
   load();
