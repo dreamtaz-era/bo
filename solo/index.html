@@ -169,6 +169,7 @@ body.imm .big{font-size:34px}body.imm .stage{padding:0}
 <div class="ov" id="sets" hidden><div class="rcard sheet2" role="dialog" aria-labelledby="setT"><h2 id="setT">Réglages</h2>
  <div class="srow"><span><b>Nom des notes</b><small>Système français ou anglais</small></span><div class="seg3"><button data-set="nota:do">Do Ré Mi</button><button data-set="nota:c">C D E</button></div></div>
  <div class="srow"><span><b>Sensibilité du micro</b><small>Haute capte les sons faibles, basse ignore le bruit</small></span><div class="seg3"><button data-set="sens:1">Basse</button><button data-set="sens:2">Normale</button><button data-set="sens:3">Haute</button></div></div>
+ <div class="srow"><span><b>Accords au micro (IA Basic Pitch)</b><small>Reconnaît plusieurs notes jouées ensemble. Télécharge un petit modèle d'IA la première fois, il faut être en ligne.</small></span><div class="seg3"><button data-set="bp:1">Oui</button><button data-set="bp:0">Non</button></div></div>
  <div class="srow"><span><b>Vibration au toucher</b><small>Sur les téléphones Android</small></span><div class="seg3"><button data-set="vib:1">Oui</button><button data-set="vib:0">Non</button></div></div>
  <div class="srow"><span><b>Tout débloquer</b><small>Accès libre à toutes les leçons</small></span><div class="seg3"><button data-set="test:1">Oui</button><button data-set="test:0">Non</button></div></div>
  <div class="srow col"><b>Installer Solo sur ton téléphone</b><small>Sur iPhone, dans Safari : bouton Partager, puis « Sur l'écran d'accueil ». Solo s'ouvre alors en plein écran, comme une vraie appli.</small></div>
@@ -332,7 +333,7 @@ body.imm .big{font-size:34px}body.imm .stage{padding:0}
 {
 
 let NAMES=['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
-const set=Object.assign({nota:'do',sens:2,vib:1,test:1},(()=>{try{return JSON.parse(localStorage.getItem('solo-set'))||{}}catch(e){return{}}})());
+const set=Object.assign({nota:'do',sens:2,vib:1,test:1,bp:1},(()=>{try{return JSON.parse(localStorage.getItem('solo-set'))||{}}catch(e){return{}}})());
 const applyNota=()=>{NAMES=set.nota==='c'?['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']:['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si']};applyNota();
 const nm=m=>NAMES[((m%12)+12)%12], oc=m=>Math.floor(m/12)-1;
 const toM=n=>{if(n==='R')return null;const r=/^([A-G])(#|b)?(\d)$/.exec(n);return 12*(+r[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[r[1]]+(r[2]==='#'?1:r[2]==='b'?-1:0)};
@@ -1055,23 +1056,48 @@ function yin(b,sr){let x=b,s=sr;if(sr>30000){const h=new Float32Array(b.length>>
 function micLoop(){if(!MIC.on)return;const an=MIC.an,b=MIC.buf;an.getFloatTimeDomainData(b);let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];r=Math.sqrt(r/b.length);
  const thr=Math.max(.003,MIC.noise*[3.5,2.4,1.6][set.sens-1]),muted=AC.currentTime<MIC.mute;let res=null;
  if(!muted&&r>thr){const y=yin(b,AC.sampleRate);if(y&&y.f>50&&y.f<1500){const mf=69+12*Math.log2(y.f/440),m=Math.round(mf);res={f:y.f,m,c:Math.round((mf-m)*100),p:y.p}}}
- const onset=r>MIC.prev*1.7&&r>thr*1.4;MIC.prev=r*.5+MIC.prev*.5;
+ const onset=r>MIC.prev*1.7&&r>thr*1.4;if(onset)MIC.lastOn=AC.currentTime;MIC.prev=r*.5+MIC.prev*.5;
  if(MIC.cb)MIC.cb(res,r/thr,onset);MIC.raf=requestAnimationFrame(micLoop)}
 async function micStart(cb){MIC.cb=cb;if(MIC.on)return true;try{ac();MIC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
  const src=AC.createMediaStreamSource(MIC.stream);MIC.an=AC.createAnalyser();MIC.an.fftSize=2048;MIC.buf=new Float32Array(2048);src.connect(MIC.an);
+ try{const sp=AC.createScriptProcessor(4096,1,1),z=AC.createGain();z.gain.value=0;src.connect(sp);sp.connect(z);z.connect(AC.destination);MIC.sp=sp;MIC.ring=new Float32Array(Math.round(AC.sampleRate*1.2));MIC.rp=0;
+  sp.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0),Rg=MIC.ring;for(let i=0;i<d.length;i++){Rg[MIC.rp]=d[i];MIC.rp=(MIC.rp+1)%Rg.length}}}catch(e){}
  const t0=performance.now(),vals=[];await new Promise(ok=>{const st=()=>{MIC.an.getFloatTimeDomainData(MIC.buf);let r=0;for(const x of MIC.buf)r+=x*x;vals.push(Math.sqrt(r/MIC.buf.length));if(performance.now()-t0<700)requestAnimationFrame(st);else ok()};st()});
  vals.sort((a,b)=>a-b);MIC.noise=Math.min(.02,Math.max(.002,vals[Math.floor(vals.length*.6)]||.004));MIC.on=true;micLoop();return true}catch(e){MIC.on=false;return false}}
-function micStop(){MIC.on=false;cancelAnimationFrame(MIC.raf);if(MIC.stream)MIC.stream.getTracks().forEach(t=>t.stop());MIC.stream=null;MIC.cb=null}
+function micStop(){MIC.on=false;if(MIC.sp){try{MIC.sp.disconnect()}catch(e){}MIC.sp=null}cancelAnimationFrame(MIC.raf);if(MIC.stream)MIC.stream.getTracks().forEach(t=>t.stop());MIC.stream=null;MIC.cb=null}
+
+/* Basic Pitch (Spotify) : reconnaissance des accords par IA, chargée à la demande */
+const BP={st:'off',p:null,model:null,busy:false,acc:0};
+const BP_URL='https://cdn.jsdelivr.net/npm/@spotify/basic-pitch@1.0.1';
+function bpLoad(){if(BP.st==='ready')return Promise.resolve(true);if(BP.p)return BP.p;BP.st='loading';
+ BP.p=(async()=>{try{const mod=await import(BP_URL+'/+esm');const BPc=mod.BasicPitch||(mod.default&&mod.default.BasicPitch);BP.model=new BPc(BP_URL+'/model/model.json');
+  await BP.model.evaluateModel(new Float32Array(22050),()=>{},()=>{});BP.st='ready';return true}catch(e){console.warn(e);BP.st='fail';BP.p=null;return false}})();return BP.p}
+async function bpTick(){if(!MIC.on||MIC.cb!==gameMic||!set.bp||BP.st!=='ready'||BP.busy||done)return;const st=cur();if(!st||st.n.length<2||!MIC.ring)return;
+ if(AC.currentTime<MIC.mute||!(MIC.lastOn>BP.acc))return;BP.busy=true;
+ try{const Rg=MIC.ring,N=Rg.length,sr=AC.sampleRate,len=Math.round(sr*1),src=new Float32Array(len);
+  for(let i=0;i<len;i++){const k=(MIC.rp-len+i+N)%N;src[i]=(Rg[(k-1+N)%N]+2*Rg[k]+Rg[(k+1)%N])/4}
+  const outN=Math.round(len*22050/sr),out=new Float32Array(outN),q=sr/22050;for(let i=0;i<outN;i++){const x=i*q,j=Math.floor(x),f=x-j;out[i]=src[j]*(1-f)+(src[Math.min(len-1,j+1)])*f}
+  const fr=[];await BP.model.evaluateModel(out,f=>{fr.push(...f)},()=>{});
+  const a=Math.max(0,fr.length-26),b=Math.max(a+1,fr.length-3),mx=new Array(88).fill(0);
+  for(let t=a;t<b;t++){const row=fr[t];if(row)for(let p=0;p<88;p++)if(row[p]>mx[p])mx[p]=row[p]}
+  const det=[];mx.forEach((v,p)=>{if(v>.45)det.push(p+21)});bpResult(det)}catch(e){console.warn(e)}BP.busy=false}
+function bpResult(det){if(!det.length)return;$('mnote').textContent='J\'entends : '+[...new Set(det.map(m=>label(m)))].slice(0,4).join(' + ');
+ const st=cur();if(!st||st.n.length<2)return;const pcs=new Set(det.map(m=>((m%12)+12)%12));
+ if(st.n.every(e=>pcs.has(((e.m%12)+12)%12))){BP.acc=AC.currentTime;st.n.forEach(e=>{if(cur()===st&&!got.has(e.m))submit(e.m,false)})}}
+setInterval(bpTick,180);
 const MG={last:null,cand:null,cnt:0,quiet:0};
 function gameMic(res,lv,onset){const L=$('mlev');if(L)L.style.width=Math.min(46,4+lv*10)+'px';
  if(!res){if(++MG.quiet>5)MG.last=null;MG.cand=null;MG.cnt=0;return}
- MG.quiet=0;if(onset)MG.last=null;$('mnote').textContent='J\'entends : '+label(res.m);
+ MG.quiet=0;if(onset)MG.last=null;if(set.bp&&BP.st==='ready'&&cur()&&cur().n.length>1)return;$('mnote').textContent='J\'entends : '+label(res.m);
  if(res.m===MG.cand)MG.cnt++;else{MG.cand=res.m;MG.cnt=1}
  if(MG.cnt===2&&res.m!==MG.last&&res.p>.75){MG.last=res.m;submit(res.m,true)}}
 async function mic(){const b=$('mic');if(MIC.on){micStop();micOn=false;b.classList.remove('on');$('mpill').hidden=true;msg('Micro coupé.');return}
  msg('Silence une seconde : je règle le micro sur le bruit de la pièce…');const ok=await micStart(gameMic);
  if(!ok){msg('Micro bloqué ici. Dans l\'aperçu Claude c\'est normal : touche l\'instrument à l\'écran.','bad');return}
- micOn=true;b.classList.add('on');$('mpill').hidden=false;msg('C\'est réglé. Joue la note sur ton instrument.')}
+ micOn=true;b.classList.add('on');$('mpill').hidden=false;msg('C\'est réglé. Joue la note sur ton instrument.');
+ if(set.bp&&BP.st!=='ready'){$('mnote').textContent='Chargement de l\'IA…';const okb=await bpLoad();if(MIC.cb!==gameMic)return;
+  if(okb){$('mnote').textContent='IA prête';msg('IA Basic Pitch prête : les accords sont reconnus au micro.','ok')}
+  else{$('mnote').textContent='J\'écoute…';msg('Basic Pitch n\'a pas pu se charger (connexion, ou aperçu Claude). Le micro reconnaît une note à la fois.','bad')}}}
 let midiOn=false;
 async function midi(){if(midiOn)return;
  try{const acc=await navigator.requestMIDIAccess();const hook=()=>{let n=0;acc.inputs.forEach(i=>{n++;i.onmidimessage=e=>{const[st,no,v]=e.data;if((st&0xF0)===0x90&&v>0)submit(no,false)}});return n};
