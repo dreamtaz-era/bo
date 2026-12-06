@@ -30,7 +30,7 @@ button:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-of
 .btn.blue{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue2)}
 .btn.on{background:var(--grn);border-color:var(--grn);color:#fff;box-shadow:0 4px 0 var(--grn2)}
 .chip{display:inline-flex;align-items:center;gap:5px;font-weight:900;font-size:15px;padding:4px 10px;border-radius:99px;background:var(--card);border:2px solid var(--line);white-space:nowrap}
-.chip svg{width:18px;height:18px}
+.chip svg{width:18px;height:18px}.chip:empty{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -65,7 +65,7 @@ button:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-of
 .seg2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--line);padding:5px;border-radius:18px;margin-top:18px}
 .seg2 button{border-radius:14px;font-weight:900;color:var(--mute)}.seg2 button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .pathtop{margin-top:18px;display:grid;gap:2px}.pathtop b{font-size:18px}
-.unit{margin-top:22px}
+.unit{margin-top:22px}.unit.far .uh{opacity:.55;filter:saturate(.4)}.lvh{font-weight:900;font-size:15px;color:var(--mute);margin:10px 4px -2px}
 .uh{background:var(--uc);color:#fff;border-radius:22px;padding:14px 16px;box-shadow:0 5px 0 var(--uc2);display:grid;gap:2px}
 .uh .uk{font-size:13px;font-weight:900;opacity:.9}.uh b{font-size:22px}.uh span{opacity:.95}
 .up{height:10px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden;margin-top:8px}.up i{display:block;height:100%;background:#fff;border-radius:9px}
@@ -267,6 +267,10 @@ button:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-of
 .slide{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;margin-top:8px}
 .slide h2{font-size:26px;margin:4px 0 12px}.slide p{font-size:18px;margin:12px 0 0;line-height:1.5}.slide .qvis{border:0;padding:0;background:none}
 .dots{display:flex;gap:6px;justify-content:center;margin:16px 0}.dots i{width:9px;height:9px;border-radius:9px;background:var(--line)}.dots i.on{width:26px;background:var(--red)}
+.exs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
+.exb{display:flex;align-items:center;gap:8px;border-radius:14px;padding:8px 12px;background:var(--blue);color:#fff;font-weight:900;box-shadow:0 4px 0 var(--blue2);text-align:left}
+.exb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue2)}
+.qov{padding:4px}.qov svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto;color:var(--ink)}
 .big2{width:100%;min-height:56px;font-size:18px}
 .qres{margin:10px auto 0;animation:none}
 </style>
@@ -278,6 +282,7 @@ button:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-of
 
 <script>
 {
+
 const NAMES=['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
 const nm=m=>NAMES[((m%12)+12)%12], oc=m=>Math.floor(m/12)-1;
 const toM=n=>{if(n==='R')return null;const r=/^([A-G])(#|b)?(\d)$/.exec(n);return 12*(+r[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[r[1]]+(r[2]==='#'?1:r[2]==='b'?-1:0)};
@@ -285,6 +290,21 @@ const parse=s=>s.trim().split(/\s+/).map(t=>{const[n,d]=t.split(':');return{ms:n
 
 /* s = main droite (mélodie), lh = main gauche. R = silence. Durées en temps. */
 const SONGS=[
+ {id:'hot',t:'Petits pains chauds',c:'Traditionnel anglais',l:1,s:'E4 D4 C4:2 E4 D4 C4:2 C4:.5 C4:.5 C4:.5 C4:.5 D4:.5 D4:.5 D4:.5 D4:.5 E4 D4 C4:2',lh:'C3:4 C3:4 C3:2 G2:2 C3:4'},
+ {id:'mary',t:'Marie avait un mouton',c:'Lowell Mason',l:1,s:'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4',lh:'C3:4 C3:4 G2:4 C3:4 C3:4 C3:4 G2:4 C3:4'},
+ {id:'london',t:'Le pont de Londres',c:'Traditionnel anglais',l:1,s:'G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4 E4 F4:2 E4 F4 G4:2 G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4:2 G4:2 E4 C4:3',lh:'C3:4 C3:4 G2:4 C3:4 C3:4 C3:4 G2:4 C3:4'},
+ {id:'row',t:'Row, row, row your boat',c:'Traditionnel',l:1,s:'C4:1.5 C4:1.5 C4 D4:.5 E4:1.5 E4 D4:.5 E4 F4:.5 G4:3 C5:.5 C5:.5 C5:.5 G4:.5 G4:.5 G4:.5 E4:.5 E4:.5 E4:.5 C4:.5 C4:.5 C4:.5 G4 F4:.5 E4 D4:.5 C4:3',lh:'C3:3 C3:3 C3:3 C3:3 C3:3 C3:3 G2:3 C3:3'},
+ {id:'petitjean',t:'Petit Jean (Hänschen klein)',c:'Traditionnel allemand',l:1,s:'G4 E4 E4:2 F4 D4 D4:2 C4 D4 E4 F4 G4 G4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4 D4 D4 D4 D4 D4 E4 F4:2 E4 E4 E4 E4 E4 F4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4',lh:'C3:4 G2:4 C3:4 C3:4 C3:4 G2:4 C3:2 G2:2 C3:4 G2:4 G2:4 C3:4 C3:4 C3:4 G2:4 C3:2 G2:2 C3:4'},
+ {id:'oldmac',t:'Dans la ferme à Mathurin',c:'Traditionnel',l:1,s:'G4 G4 G4 D4 E4 E4 D4:2 B4 B4 A4 A4 G4:3 D4 G4 G4 G4 D4 E4 E4 D4:2 B4 B4 A4 A4 G4:3 D4:.5 D4:.5 G4 G4 G4 D4:.5 D4:.5 G4 G4 G4:2 G4:.5 G4:.5 G4 G4:.5 G4:.5 G4 G4:.5 G4:.5 G4:.5 G4:.5 G4 G4 G4 G4 G4 D4 E4 E4 D4:2 B4 B4 A4 A4 G4:4',lh:'G2:4 C3:2 G2:2 G2:2 D3:2 G2:4 G2:4 C3:2 G2:2 G2:2 D3:2 G2:4 G2:4 G2:4 G2:4 G2:4 G2:4 C3:2 G2:2 G2:2 D3:2 G2:4'},
+ {id:'birthday',t:'Joyeux anniversaire',c:'Mildred et Patty Hill',l:2,s:'G4:.75 G4:.25 A4 G4 C5 B4:2 G4:.75 G4:.25 A4 G4 D5 C5:2 G4:.75 G4:.25 G5 E5 C5 B4 A4 F5:.75 F5:.25 E5 C5 D5 C5:3',lh:'R:1 C3:3 G2:3 G2:3 C3:3 C3:3 F2:3 G2:3 C3:3'},
+ {id:'saints',t:'When the Saints',c:'Traditionnel américain',l:2,s:'R C4 E4 F4 G4:4 R C4 E4 F4 G4:4 R C4 E4 F4 G4:2 E4:2 C4:2 E4:2 D4:4 R E4 E4 D4 C4:3 C4 E4:2 G4:2 G4 F4:3 R E4 F4 G4 E4:2 C4:2 D4:4 C4:4',lh:'C3:4 C3:4 C3:4 C3:4 C3:4 C3:4 C3:4 G2:4 C3:4 C3:4 C3:4 F2:4 C3:4 C3:4 G2:4 C3:4'},
+ {id:'amazing',t:'Amazing Grace',c:'Traditionnel américain',l:2,s:'G3 C4:2 E4:.5 C4:.5 E4:2 D4 C4:2 A3 G3:2 G3 C4:2 E4:.5 C4:.5 E4:2 D4 G4:3 G4:2 E4 G4:2 E4:.5 C4:.5 E4:2 D4 C4:2 A3 G3:2 G3 C4:2 E4:.5 C4:.5 E4:2 D4 C4:3',lh:'R:1 C3:3 C3:3 F2:3 C3:3 C3:3 G2:3 G2:3 C3:3 C3:3 C3:3 F2:3 C3:3 C3:3 G2:3 C3:3'},
+ {id:'susanna',t:'Oh ! Susanna',c:'Stephen Foster',l:2,s:'C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 C4 D4:3 C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 D4 C4:4 F4:2 F4:2 A4 A4:2 A4 G4 G4 E4 C4 D4:3 C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 D4 C4:4',lh:'R:1 C3:4 C3:4 C3:4 G2:4 C3:4 C3:4 G2:4 C3:4 F2:4 C3:4 C3:4 G2:4 C3:4 C3:4 G2:4 C3:4'},
+ {id:'yankee',t:'Yankee Doodle',c:'Traditionnel américain',l:2,s:'C4 C4 D4 E4 C4 E4 D4 G3 C4 C4 D4 E4 C4:2 B3:2 C4 C4 D4 E4 F4 E4 D4 C4 B3 G3 A3 B3 C4:2 C4:2 A3:1.5 B3:.5 A3 G3 A3 B3 C4:2 G3:1.5 A3:.5 G3 F3 E3:2 G3:2 A3:1.5 B3:.5 A3 G3 A3 B3 C4 A3 G3 C4 B3 D4 C4:2 C4:2',lh:'C2:4 G2:4 C2:4 C2:2 G2:2 C2:4 F2:2 G2:2 G2:4 C2:4 F2:4 C2:4 C2:4 C2:4 F2:4 F2:4 G2:4 C2:4'},
+ {id:'auld',t:'Ce n\'est qu\'un au revoir',c:'Traditionnel écossais',l:2,s:'G3 C4:1.5 C4:.5 C4 E4 D4:1.5 C4:.5 D4 E4:.5 D4:.5 C4:1.5 C4:.5 E4 G4 A4:3 A4 G4:1.5 E4:.5 E4 C4 D4:1.5 C4:.5 D4 E4:.5 D4:.5 C4:1.5 A3:.5 A3 G3 C4:3 A4 G4:1.5 E4:.5 E4 C4 D4:1.5 C4:.5 D4 A4 G4:1.5 E4:.5 E4 G4 A4:3 C5 G4:1.5 E4:.5 E4 C4 D4:1.5 C4:.5 D4 E4:.5 D4:.5 C4:1.5 A3:.5 A3 G3 C4:3',lh:'R:1 C3:4 G2:4 C3:4 F2:4 C3:4 G2:4 F2:2 G2:2 C3:4 C3:4 G2:4 C3:4 F2:4 C3:4 G2:4 F2:2 G2:2 C3:3'},
+ {id:'douce',t:'Douce nuit',c:'Franz Gruber',l:2,s:'G4:.75 A4:.25 G4:.5 E4:1.5 G4:.75 A4:.25 G4:.5 E4:1.5 D5:1 D5:.5 B4:1.5 C5:1 C5:.5 G4:1.5 A4:1 A4:.5 C5:.75 B4:.25 A4:.5 G4:.75 A4:.25 G4:.5 E4:1.5 A4:1 A4:.5 C5:.75 B4:.25 A4:.5 G4:.75 A4:.25 G4:.5 E4:1.5 D5:1 D5:.5 F5:.75 D5:.25 B4:.5 C5:1.5 E5:1.5 C5:.5 G4:.5 E4:.5 G4:.75 F4:.25 D4:.5 C4:3',lh:'C3:3 C3:3 G2:3 C3:3 F2:3 C3:3 F2:3 C3:3 G2:3 C3:3 C3:1.5 G2:1.5 C3:3'},
+ {id:'minuet',t:'Menuet en Sol',c:'Christian Petzold',l:3,s:'D5 G4:.5 A4:.5 B4:.5 C5:.5 D5 G4 G4 E5 C5:.5 D5:.5 E5:.5 F#5:.5 G5 G4 G4 C5 D5:.5 C5:.5 B4:.5 A4:.5 B4 C5:.5 B4:.5 A4:.5 G4:.5 F#4 G4:.5 A4:.5 B4:.5 G4:.5 A4:3 D5 G4:.5 A4:.5 B4:.5 C5:.5 D5 G4 G4 E5 C5:.5 D5:.5 E5:.5 F#5:.5 G5 G4 G4 C5 D5:.5 C5:.5 B4:.5 A4:.5 B4 C5:.5 B4:.5 A4:.5 G4:.5 A4 B4:.5 A4:.5 G4:.5 F#4:.5 G4:3 B5 G5:.5 A5:.5 B5:.5 G5:.5 A5 D5:.5 E5:.5 F#5:.5 D5:.5 G5 E5:.5 F#5:.5 G5:.5 D5:.5 C#5 B4:.5 C#5:.5 A4 A4:.5 B4:.5 C#5:.5 D5:.5 E5:.5 F#5:.5 G5 F#5 E5 F#5 A4 C#5 D5:3 D5 G4:.5 F#4:.5 G4 E5 G4:.5 F#4:.5 G4 D5 C5 B4 A4:.5 G4:.5 F#4:.5 G4:.5 A4 D4:.5 E4:.5 F#4:.5 G4:.5 A4:.5 B4:.5 C5 B4 A4 B4:.5 D5:.5 G4 F#4 G4:3',lh:'G2:3 G2:3 C3:3 G2:3 C3:3 G2:3 D3:3 D3:3 G2:3 G2:3 C3:3 G2:3 C3:3 G2:3 D3:3 G2:3 G2:3 D3:3 G2:3 A2:3 A2:3 E3:3 A2:3 D3:3 G2:3 C3:3 G2:3 D3:3 D3:3 A2:3 D3:3 G2:3'},
+
  {id:'lune',t:'Au clair de la lune',c:'Traditionnel',l:1,s:'C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4 C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4 D4 D4 D4 D4 A3:2 A3:2 D4 C4 B3 A3 G3:4 C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4',lh:'C3:4 G2:4 C3:2 G2:2 C3:4 C3:4 G2:4 C3:2 G2:2 C3:4 G2:4 D3:4 G2:4 G2:4 C3:4 G2:4 C3:2 G2:2 C3:4'},
  {id:'maman',t:'Ah ! vous dirai-je, maman',c:'Traditionnel',l:1,s:'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2',lh:'C3:4 F3:2 C3:2 F3:2 C3:2 G2:2 C3:2 C3:2 F3:2 C3:2 G2:2 C3:2 F3:2 C3:2 G2:2 C3:4 F3:2 C3:2 F3:2 C3:2 G2:2 C3:2'},
  {id:'jacques',t:'Frère Jacques',c:'Traditionnel',l:1,s:'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 C4 G3 C4:2 C4 G3 C4:2',lh:'C3:2 G2:2 C3:2 G2:2 C3:2 G2:2 C3:2 G2:2 C3:2 G2:2 C3:2 G2:2 C3:2 G2:2 C3:2 G2:2'},
@@ -295,137 +315,29 @@ const SONGS=[
  {id:'elise',t:'La Lettre à Élise',c:'Beethoven',l:3,s:'E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 G#4:.5 B4:.5 C5:1.5 E4:.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 C5:.5 B4:.5 A4:1.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 G#4:.5 B4:.5 C5:1.5 E4:.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 C5:.5 B4:.5 A4:.5 B4:.5 C5:.5 D5:.5 E5:1.5 G4:.5 F5:.5 E5:.5 D5:1.5 F4:.5 E5:.5 D5:.5 C5:1.5 E4:.5 D5:.5 C5:.5 B4:1 E4:.5 E5:1 D#5:.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 G#4:.5 B4:.5 C5:1.5 E4:.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 C5:.5 B4:.5 A4:3',lh:'R:4 A2:.5 E3:.5 A3:.5 R:1.5 E2:.5 E3:.5 G#3:.5 R:1.5 A2:.5 E3:.5 A3:.5 R:.5 R:4 A2:.5 E3:.5 A3:.5 R:1.5 E2:.5 E3:.5 G#3:.5 R:1.5 A2:.5 E3:.5 A3:.5 R:4 A2:.5 E3:.5 A3:.5 R:1.5 E2:.5 E3:.5 G#3:.5 R:1.5 A2:.5 E3:.5 A3:.5 R:.5 R:4 A2:.5 E3:.5 A3:.5 R:1.5 E2:.5 E3:.5 G#3:.5 R:1.5 A2:.5 E3:.5 A3:.5 R:.5 C3:.5 G3:.5 C4:.5 R:1.5 G2:.5 G3:.5 B3:.5 R:1.5 A2:.5 E3:.5 A3:.5 R:1.5 E2:.5 E3:.5 R:2 R:4 A2:.5 E3:.5 A3:.5 R:1.5 E2:.5 E3:.5 G#3:.5 R:1.5 A2:.5 E3:.5 A3:.5 R:.5 R:4 A2:.5 E3:.5 A3:.5 R:1.5 E2:.5 E3:.5 G#3:.5 R:1.5 A2:.5 E3:.5 A3:2'},
  {id:'ent',ex:1,t:'The Entertainer',c:'Scott Joplin',l:3,s:'D4:.5 D#4:.5 E4:.5 C5 E4:.5 C5 E4:.5 C5:3 C5:.5 D5:.5 D#5:.5 E5:.5 C5:.5 D5:.5 E5 B4:.5 D5 C5:2',lh:'R:1.5 C3 G3 C3 G3 C3 E3 G3 C3 C3 G2 G2:1.5 C3:2'}
 ];
+/* ===== Parcours : outils ===== */
+const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const mn=m=>NN[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const durS=s=>parse(s).reduce((a,n)=>a+n.d,0);
+const tr=(s,k)=>s.split(' ').map(t=>{const[n,d]=t.split(':');if(n==='R')return t;return n.split('+').map(x=>mn(toM(x)+k)).join('+')+(d?':'+d:'')}).join(' ');
+const rep=(s,n)=>Array(n).fill(s).join(' ');
+const MAJ=[2,2,1,2,2,2,1],NMIN=[2,1,2,2,1,2,2];
+function scl(root,st=MAJ,oct=1){let m=toM(root);const up=[m];for(let o=0;o<oct;o++)for(const x of st){m+=x;up.push(m)}const dn=[...up].reverse().slice(1);
+ return up.slice(0,-1).map(mn).join(' ')+' '+mn(up[up.length-1])+':2 '+dn.slice(0,-1).map(mn).join(' ')+' '+mn(dn[dn.length-1])+':2'}
+const FRH='1 2 3 1 2 3 4 5 4 3 2 1 3 2 1',FLH='5 4 3 2 1 3 2 1 2 3 1 2 3 4 5',FRHF='1 2 3 4 1 2 3 4 3 2 1 4 3 2 1';
+const SG=id=>SONGS.find(s=>s.id===id);
+const HN={right:', main droite',left:', main gauche',both:', 2 mains'};
+/* P = exercice, PL = exercice main gauche seule, S = morceau, T = théorie */
+const P=(t,s,o={})=>({t,s,...o});
+const PL=(t,lh,o={})=>({t,s:'R:'+durS(lh),lh,hands:'left',...o});
+const S=(ref,hands,d)=>({t:SG(ref).t+(hands?HN[hands]:''),ref,hands:hands||'right',d:d||'Un morceau complet. Commence en Facile, écoute-le, puis vise 2 étoiles.'});
+const T=k=>({t:TH[k].t,th:1,sl:TH[k].sl,q:TH[k].q,d:'Fiches et quiz.'});
+const PAL=[['#19c37d','#0f9a60'],['#2f6bff','#1b4fd6'],['#ff3d8b','#c4155f'],['#ffb000','#c98a00'],['#8a4dff','#6a2fe0'],['#00b3c7','#008a99'],['#ff7a1a','#d65c00'],['#ff5a36','#d9401c']];
+function course(p,units){const U=[],L=[];units.forEach((u,i)=>{U.push({t:u[0],d:u[1],c:PAL[i%8][0],c2:PAL[i%8][1]});u[2].forEach(l=>L.push({...l,u:i}))});return{u:U,l:L,p}}
 
-/* Parcours piano : unités et leçons. rf/lf = numéros de doigts (1 pouce … 5 auriculaire), un par note. ref = morceau de la playlist. */
-const U_PIANO=[
- {t:'Premiers pas',d:'Trouver les notes et placer ses 5 doigts.',c:'#19c37d',c2:'#0f9a60'},
- {t:'Rythme et lecture',d:'Notes longues, notes courtes et petits sauts.',c:'#2f6bff',c2:'#1b4fd6'},
- {t:'Coordination des mains',d:'Faire travailler les deux mains ensemble.',c:'#ff3d8b',c2:'#c4155f'},
- {t:'Accords et accompagnement',d:'Accompagner une mélodie à la main gauche.',c:'#ffb000',c2:'#c98a00'},
- {t:'Gammes et passage du pouce',d:'Sortir de la position de 5 notes.',c:'#8a4dff',c2:'#6a2fe0'},
- {t:'Vers l\'expert',d:'Indépendance des mains, rythmes et dièses.',c:'#ff5a36',c2:'#d9401c'}
-];
-const L_PIANO=[
- {u:0,t:'Trouve les Do',hands:'right',s:'C4:2 C5:2 C4:2 C3:2 C4:4',rf:'1 1 1 1 1',d:'Le Do est la touche blanche juste à gauche des groupes de 2 touches noires. Joue-les tous avec le pouce.'},
- {u:0,t:'Do, Ré, Mi',hands:'right',s:'C4 D4 E4:2 E4 D4 C4:2 C4 D4 E4 D4 C4:4',rf:'1 2 3 3 2 1 1 2 3 2 1',d:'Pouce sur le Do, index sur le Ré, majeur sur le Mi. Chaque doigt garde sa touche.'},
- {u:0,t:'Les 5 doigts, main droite',hands:'right',s:'C4 D4 E4 F4 G4:2 G4 F4 E4 D4 C4:2 C4 E4 G4 E4 C4:4',rf:'1 2 3 4 5 5 4 3 2 1 1 3 5 3 1',d:'Un doigt par touche, de Do à Sol. Garde la main ronde, comme si tu tenais une balle.'},
- {u:0,t:'Les 5 doigts, main gauche',hands:'left',s:'R:20',lh:'C3 D3 E3 F3 G3:2 G3 F3 E3 D3 C3:2 C3 E3 G3 E3 C3:4',lf:'5 4 3 2 1 1 2 3 4 5 5 3 1 3 5',d:'À la main gauche, c\'est l\'inverse : le petit doigt (5) sur le Do, le pouce (1) sur le Sol.'},
- {u:0,t:'Au clair de la lune',hands:'right',ref:'lune',d:'Ton premier morceau. La dernière phrase sort de la position : laisse ta main glisser.'},
- {u:1,t:'Blanches et noires',hands:'right',s:'C4:2 C4:2 D4 D4 E4:2 E4 E4 D4 D4 C4:4',rf:'1 1 2 2 3 3 3 2 2 1',d:'Une barre longue = une note tenue. Compte dans ta tête : 1, 2 pour une blanche, 1 pour une noire.'},
- {u:1,t:'Sauts dans la main',hands:'right',s:'C4 E4 G4:2 G4 E4 C4:2 D4 F4 E4 G4 C4:4',rf:'1 3 5 5 3 1 2 4 3 5 1',d:'Tu sautes une touche sur deux sans bouger la main. Les doigts restent au-dessus de leurs touches.'},
- {u:1,t:'Basses Do et Sol',hands:'left',s:'R:16',lh:'C3:2 G2:2 C3:2 G2:2 C3 G2 C3 G2 C3:4',lf:'1 5 1 5 1 5 1 5 1',d:'Les deux notes les plus utiles de la main gauche. Pouce sur le Do, petit doigt sur le Sol plus bas.'},
- {u:1,t:'Frère Jacques',hands:'right',ref:'jacques',d:'Attention aux croches : deux notes rapides pour un seul temps.'},
- {u:1,t:'Ah ! vous dirai-je, main gauche',hands:'left',ref:'maman',d:'Seulement la main gauche : Do, Fa et Sol. Écoute d\'abord le morceau pour suivre.'},
- {u:2,t:'Question-réponse',hands:'both',s:'C4 D4 E4:2 R:4 E4 F4 G4:2 R:4 G4 F4 E4 D4 C4:4',lh:'R:4 C3 D3 E3:2 R:4 E3 F3 G3:2 G3 F3 E3 D3 C3:4',rf:'1 2 3 3 4 5 5 4 3 2 1',lf:'5 4 3 3 2 1 1 2 3 4 5',d:'Une main joue, l\'autre répond. À la fin, les deux mains jouent ensemble.'},
- {u:2,t:'Mains ensemble',hands:'both',s:'C4 D4 E4 F4 G4:2 G4 F4 E4 D4 C4:2',lh:'C3 D3 E3 F3 G3:2 G3 F3 E3 D3 C3:2',rf:'1 2 3 4 5 5 4 3 2 1',lf:'5 4 3 2 1 1 2 3 4 5',d:'Les deux mains font la même mélodie. Les doigts sont différents : 1 à droite pendant que la gauche joue avec le 5.'},
- {u:2,t:'Mouvement contraire',hands:'both',s:'C4 D4 E4 F4 G4:2 G4 F4 E4 D4 C4:2',lh:'C3 B2 A2 G2 F2:2 F2 G2 A2 B2 C3:2',rf:'1 2 3 4 5 5 4 3 2 1',lf:'1 2 3 4 5 5 4 3 2 1',d:'Les mains s\'écartent puis se rapprochent, comme un miroir. Mêmes numéros de doigts des deux côtés.'},
- {u:2,t:'Une main tient, l\'autre bouge',hands:'both',s:'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 D4:2 C4:2',lh:'C3:4 G2:4 C3:4 G2:2 C3:2',rf:'1 2 3 4 5 4 3 2 1 3 5 3 2 1',lf:'1 5 1 5 1',d:'La main gauche appuie et garde la note pendant que la droite continue. C\'est la base de tout accompagnement.'},
- {u:2,t:'Au clair de la lune, 2 mains',hands:'both',ref:'lune',d:'Ton premier morceau complet à deux mains. Travaille-le en Facile puis en Intermédiaire.'},
- {u:2,t:'Ode à la joie, 2 mains',hands:'both',ref:'joie',d:'La main gauche alterne Do et Sol pendant la mélodie de Beethoven.'},
- {u:3,t:'Accords Do, Fa, Sol',hands:'left',s:'R:16',lh:'C3+E3+G3:4 C3+F3+A3:4 B2+D3+G3:4 C3+E3+G3:4',d:'Un accord = plusieurs touches en même temps. Ces 3 accords suffisent pour accompagner des centaines de chansons.'},
- {u:3,t:'Accord et mélodie',hands:'both',s:'E4 D4 C4:2 F4:2 C4:2 D4 E4 F4 D4 C4:4',lh:'C3+E3+G3:4 C3+F3+A3:4 B2+D3+G3:4 C3+E3+G3:4',rf:'3 2 1 4 1 2 3 4 2 1',d:'Pose l\'accord, garde-le, et joue la mélodie par-dessus.'},
- {u:3,t:'Basse d\'Alberti',hands:'left',s:'R:16',lh:'C3:.5 G3:.5 E3:.5 G3:.5 C3:.5 G3:.5 E3:.5 G3:.5 C3:.5 A3:.5 F3:.5 A3:.5 C3:.5 A3:.5 F3:.5 A3:.5 B2:.5 G3:.5 D3:.5 G3:.5 B2:.5 G3:.5 D3:.5 G3:.5 C3:.5 G3:.5 E3:.5 G3:.5 C3:2',lf:'5 1 3 1 5 1 3 1 5 1 2 1 5 1 2 1 5 1 3 1 5 1 3 1 5 1 3 1 5',d:'L\'accord joué note par note : bas, haut, milieu, haut. Mozart l\'utilisait partout.'},
- {u:3,t:'Alberti et mélodie',hands:'both',s:'E4:4 F4:4 D4:4 E4:2 C4:2',lh:'C3:.5 G3:.5 E3:.5 G3:.5 C3:.5 G3:.5 E3:.5 G3:.5 C3:.5 A3:.5 F3:.5 A3:.5 C3:.5 A3:.5 F3:.5 A3:.5 B2:.5 G3:.5 D3:.5 G3:.5 B2:.5 G3:.5 D3:.5 G3:.5 C3:.5 G3:.5 E3:.5 G3:.5 C3:2',rf:'3 4 2 3 1',lf:'5 1 3 1 5 1 3 1 5 1 2 1 5 1 2 1 5 1 3 1 5 1 3 1 5 1 3 1 5',d:'La main droite tient des notes longues pendant que la gauche tourne. Commence en Facile.'},
- {u:3,t:'Jingle Bells, 2 mains',hands:'both',ref:'jingle',d:'Un morceau entier avec accompagnement. Vise 2 étoiles pour débloquer la suite.'},
- {u:4,t:'Gamme de Do, main droite',hands:'right',s:'C4 D4 E4 F4 G4 A4 B4 C5:3 B4 A4 G4 F4 E4 D4 C4:4',rf:'1 2 3 1 2 3 4 5 4 3 2 1 3 2 1',d:'Après le Mi, le pouce passe sous la main pour jouer le Fa. En redescendant, le majeur passe par-dessus le pouce.'},
- {u:4,t:'Gamme de Do, main gauche',hands:'left',s:'R:20',lh:'C3 D3 E3 F3 G3 A3 B3 C4:3 B3 A3 G3 F3 E3 D3 C3:4',lf:'5 4 3 2 1 3 2 1 2 3 1 2 3 4 5',d:'À gauche, le majeur passe par-dessus le pouce en montant, et le pouce passe dessous en redescendant.'},
- {u:4,t:'Gamme, mains ensemble',hands:'both',s:'C4 D4 E4 F4 G4 A4 B4 C5:3 B4 A4 G4 F4 E4 D4 C4:4',lh:'C3 D3 E3 F3 G3 A3 B3 C4:3 B3 A3 G3 F3 E3 D3 C3:4',rf:'1 2 3 1 2 3 4 5 4 3 2 1 3 2 1',lf:'5 4 3 2 1 3 2 1 2 3 1 2 3 4 5',d:'Le grand classique. Les passages de pouce ne tombent pas en même temps : va très lentement.'},
- {u:4,t:'Arpèges',hands:'both',s:'C4 E4 G4 C5 G4 E4 C4:2 F4 A4 C5 F5 C5 A4 F4:2',lh:'C3 E3 G3 C4 G3 E3 C3:2 F2 A2 C3 F3 C3 A2 F2:2',rf:'1 2 3 5 3 2 1 1 2 3 5 3 2 1',lf:'5 3 2 1 2 3 5 5 3 2 1 2 3 5',d:'L\'accord déplié sur toute la main. Ouvre bien les doigts.'},
- {u:4,t:'Greensleeves, 2 mains',hands:'both',ref:'green',d:'Un morceau à 3 temps : compte 1-2-3 dans ta tête.'},
- {u:4,t:'Canon de Pachelbel, 2 mains',hands:'both',ref:'canon',d:'La main gauche descend doucement pendant que la mélodie chante.'},
- {u:5,t:'Croches contre noires',hands:'both',s:'C4:.5 D4:.5 E4:.5 F4:.5 G4:.5 F4:.5 E4:.5 D4:.5 C4:.5 D4:.5 E4:.5 F4:.5 G4:.5 F4:.5 E4:.5 D4:.5 C4:4',lh:'C3 G2 C3 G2 C3 G2 C3 G2 C3:4',rf:'1 2 3 4 5 4 3 2 1 2 3 4 5 4 3 2 1',lf:'1 5 1 5 1 5 1 5 1',d:'La droite va deux fois plus vite que la gauche. C\'est l\'exercice clé de l\'indépendance des mains.'},
- {u:5,t:'Le rythme pointé',hands:'both',s:'C4:1.5 D4:.5 E4:1.5 F4:.5 G4:2 G4:2 E4:1.5 D4:.5 C4:2 C4:4',lh:'C3:4 C3:4 G2:4 C3:4',rf:'1 2 3 4 5 5 3 2 1 1',lf:'1 1 5 1',d:'Une note longue, une très courte : ça sautille. Fais-le en Pro pour sentir le rythme.'},
- {u:5,t:'Les dièses : gamme de Sol',hands:'right',s:'G4 A4 B4 C5 D5 E5 F#5 G5:3 F#5 E5 D5 C5 B4 A4 G4:4',rf:'1 2 3 1 2 3 4 5 4 3 2 1 3 2 1',d:'Le Fa devient Fa dièse : la touche noire juste à droite. Même doigté que la gamme de Do.'},
- {u:5,t:'La Lettre à Élise',hands:'both',ref:'elise',d:'Le grand classique. Travaille chaque main seule dans la playlist, puis reviens ici.'},
- {u:5,t:'The Entertainer',hands:'both',ref:'ent',d:'Ragtime : main gauche qui saute, main droite syncopée. Ton examen final.'}
-];
-
-const U_GUI=[
- {t:'Premiers pas',d:'Les cordes et les premières notes.',c:'#19c37d',c2:'#0f9a60'},
- {t:'Mélodies',d:'Jouer des airs en première position.',c:'#2f6bff',c2:'#1b4fd6'},
- {t:'Premiers accords',d:'Mi mineur, La mineur, Do et Sol.',c:'#ff3d8b',c2:'#c4155f'},
- {t:'Changer d\'accord',d:'Enchaîner les accords sans s\'arrêter.',c:'#ffb000',c2:'#c98a00'},
- {t:'Arpèges',d:'Jouer les accords note par note.',c:'#8a4dff',c2:'#6a2fe0'},
- {t:'Vers l\'expert',d:'Gammes et grands morceaux.',c:'#ff5a36',c2:'#d9401c'}];
-const EM='E2+B2+E3+G3+B3+E4',AM='A2+E3+A3+C4+E4',CM='C3+E3+G3+C4+E4',GM='G2+B2+D3+G3+B3+G4',DM='D3+A3+D4+F#4';
-const L_GUI=[
- {u:0,t:'Les cordes à vide',fix:1,s:'E4:2 B3:2 G3:2 D3:2 A2:2 E2:2 A2:2 D3:2 G3:2 B3:2 E4:4',d:'Les 6 cordes sans appuyer, de la plus fine (Mi aigu) à la plus grosse (Mi grave). Gratte avec le pouce ou un médiator.'},
- {u:0,t:'Mi, Fa, Sol sur la corde aiguë',fix:1,s:'E4 F4 G4:2 G4 F4 E4:2 E4 G4 F4 E4 E4:4',d:'Case 1 avec l\'index, case 3 avec l\'annulaire. Appuie juste derrière la frette.'},
- {u:0,t:'La corde de Si',fix:1,s:'B3 C4 D4:2 D4 C4 B3:2 B3 D4 C4 B3 B3:4',d:'Même geste sur la 2e corde : case 1 index, case 3 annulaire.'},
- {u:0,t:'Deux cordes',fix:1,s:'B3 C4 D4 E4 F4 G4:2 G4 F4 E4 D4 C4 B3:2',d:'Tu passes de la corde de Si à la corde de Mi aigu sans regarder ta main droite.'},
- {u:0,t:'Au clair de la lune',ref:'lune',d:'Ton premier air. Suis les ronds bleus sur le manche.'},
- {u:1,t:'La corde de Sol',fix:1,s:'G3 A3 B3 C4 D4:2 D4 C4 B3 A3 G3:2',d:'Sol à vide, La case 2 avec le majeur, puis tu montes sur la corde de Si.'},
- {u:1,t:'Gamme de Do',fix:1,s:'C3 D3 E3 F3 G3 A3 B3 C4:2 C4 B3 A3 G3 F3 E3 D3 C3:2',d:'La gamme de base, sur 4 cordes. Doigt = numéro de case : case 1 index, case 2 majeur, case 3 annulaire.'},
- {u:1,t:'Frère Jacques',ref:'jacques',d:'Attention aux croches : deux notes rapides pour un temps.'},
- {u:1,t:'Ode à la joie',ref:'joie',d:'La mélodie de Beethoven, presque tout sur deux cordes.'},
- {u:1,t:'Les basses',fix:1,s:'E2 F2 G2:2 A2 B2 C3:2 C3 B2 A2 G2 F2:2 E2:4',d:'Les grosses cordes Mi et La. Ce sont elles qui feront les basses de tes accords.'},
- {u:2,t:'Accord de Mi mineur',fix:1,poly:1,s:`${EM}:4 ${EM}:4 ${EM}:4 ${EM}:4`,d:'Majeur case 2 corde La, annulaire case 2 corde Ré. Gratte les 6 cordes. À l\'écran, touche chaque rond bleu.'},
- {u:2,t:'Accord de La mineur',fix:1,poly:1,s:`${AM}:4 ${AM}:4 ${AM}:4 ${AM}:4`,d:'Index case 1 corde Si, majeur et annulaire case 2 cordes Ré et Sol. Ne gratte pas le Mi grave.'},
- {u:2,t:'Mi mineur et La mineur',fix:1,poly:1,s:`${EM}:4 ${AM}:4 ${EM}:4 ${AM}:4`,d:'Le même dessin de main, décalé d\'une corde. Bouge les doigts ensemble.'},
- {u:2,t:'Accord de Do',fix:1,poly:1,s:`${CM}:4 ${CM}:4 ${CM}:4 ${CM}:4`,d:'Annulaire case 3 corde La, majeur case 2 corde Ré, index case 1 corde Si.'},
- {u:2,t:'Accord de Sol',fix:1,poly:1,s:`${GM}:4 ${GM}:4 ${GM}:4 ${GM}:4`,d:'Majeur case 3 Mi grave, index case 2 corde La, annulaire case 3 Mi aigu.'},
- {u:3,t:'Do et Sol',fix:1,poly:1,s:`${CM}:4 ${GM}:4 ${CM}:4 ${GM}:4`,d:'Le changement le plus courant. Prépare les doigts pendant le dernier temps.'},
- {u:3,t:'Accord de Ré',fix:1,poly:1,s:`${DM}:4 ${DM}:4 ${DM}:4 ${DM}:4`,d:'Un petit triangle sur les 3 cordes aiguës. Ne gratte que 4 cordes.'},
- {u:3,t:'Les 4 accords de la pop',fix:1,poly:1,s:`${GM}:4 ${DM}:4 ${EM}:4 ${CM}:4 ${GM}:4 ${DM}:4 ${EM}:4 ${CM}:4`,d:'Sol, Ré, Mi mineur, Do : avec ces 4 accords, tu joues des centaines de chansons.'},
- {u:3,t:'Basse puis accord',fix:1,poly:1,s:'C3:2 E3+G3+C4+E4:2 G2:2 B2+D3+G3+B3+G4:2 C3:2 E3+G3+C4+E4:2 G2:2 B2+D3+G3+B3+G4:2',d:'La basse seule, puis le reste de l\'accord. C\'est le rythme de base de la folk.'},
- {u:4,t:'Arpège de Do',fix:1,s:'C3:.5 E3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5 E3:.5 C3:.5 E3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5 E3:.5 C3:4',d:'Garde l\'accord de Do posé et joue les cordes une par une.'},
- {u:4,t:'Arpège de La mineur',fix:1,s:'A2:.5 E3:.5 A3:.5 C4:.5 E4:.5 C4:.5 A3:.5 E3:.5 A2:.5 E3:.5 A3:.5 C4:.5 E4:.5 C4:.5 A3:.5 E3:.5 A2:4',d:'Même mouvement sur l\'accord de La mineur. Laisse sonner les cordes.'},
- {u:4,t:'Greensleeves',ref:'green',d:'Un air à 3 temps, parfait pour la guitare.'},
- {u:4,t:'Jingle Bells',ref:'jingle',d:'Le refrain entier. Vise 2 étoiles.'},
- {u:5,t:'Gamme de Sol',fix:1,s:'G2 A2 B2 C3 D3 E3 F#3 G3:2 G3 F#3 E3 D3 C3 B2 A2 G2:2',d:'Une gamme qui part de la corde grave. Le Fa dièse est case 4 sur la corde de Ré : auriculaire.'},
- {u:5,t:'La Lettre à Élise',ref:'elise',d:'Le thème célèbre, très joli à la guitare.'},
- {u:5,t:'Canon de Pachelbel',ref:'canon',d:'Une mélodie lente qui descend : soigne chaque note.'},
- {u:5,t:'The Entertainer',ref:'ent',d:'Ragtime rapide : ton examen final.'}];
-const U_VIO=[
- {t:'Premiers pas',d:'Les cordes à vide et le premier doigt.',c:'#19c37d',c2:'#0f9a60'},
- {t:'Mélodies',d:'Les 3 premiers doigts sur deux cordes.',c:'#2f6bff',c2:'#1b4fd6'},
- {t:'Rythme à l\'archet',d:'Notes longues, courtes et croches.',c:'#ff3d8b',c2:'#c4155f'},
- {t:'Toutes les cordes',d:'Jouer sur les cordes de Mi et de Sol.',c:'#ffb000',c2:'#c98a00'},
- {t:'Vers l\'expert',d:'Gammes et grands morceaux.',c:'#ff5a36',c2:'#d9401c'}];
-const L_VIO=[
- {u:0,t:'Les cordes à vide',fix:1,s:'G3:2 D4:2 A4:2 E5:2 A4:2 D4:2 G3:4',d:'Sol, Ré, La, Mi sans poser de doigt. Archet droit, parallèle au chevalet.'},
- {u:0,t:'Le premier doigt',fix:1,s:'A4 B4 A4:2 B4 A4 B4:2 A4 A4 B4 B4 A4:4',d:'Sur la corde de La, pose l\'index pour jouer Si. Le doigt est bien arrondi.'},
- {u:0,t:'Doigts 1, 2, 3 sur La',fix:1,s:'A4 B4 C#5 D5:2 D5 C#5 B4 A4:2 A4 C#5 B4 D5 A4:4',d:'Index Si, majeur Do dièse collé contre l\'annulaire qui joue Ré.'},
- {u:0,t:'La corde de Ré',fix:1,s:'D4 E4 F#4 G4 A4:2 A4 G4 F#4 E4 D4:2',d:'Même dessin de main sur la corde de Ré. Le La final se joue à vide sur la corde voisine.'},
- {u:0,t:'Au clair de la lune',ref:'lune',d:'Ton premier air : suis les ronds bleus avec le numéro du doigt.'},
- {u:1,t:'Gamme de Ré',fix:1,s:'D4 E4 F#4 G4 A4 B4 C#5 D5:2 D5 C#5 B4 A4 G4 F#4 E4 D4:2',d:'La gamme la plus naturelle du violon, sur les cordes de Ré et de La.'},
- {u:1,t:'Changer de corde',fix:1,s:'D4 A4 D4 A4 A4 E5 A4 E5 D4:4',d:'Lève ou baisse le coude pour passer d\'une corde à l\'autre, sans toucher la voisine.'},
- {u:1,t:'Frère Jacques',ref:'jacques',d:'Petites notes rapides : garde un archet court.'},
- {u:1,t:'Ode à la joie',ref:'joie',d:'Une mélodie qui chante : utilise beaucoup d\'archet.'},
- {u:2,t:'Longues et courtes',fix:1,s:'A4:4 A4:2 A4:2 A4 A4 A4 A4 A4:4',d:'Tout l\'archet pour une note de 4 temps, la moitié pour 2 temps, un quart pour 1 temps.'},
- {u:2,t:'Les croches',fix:1,s:'A4:.5 A4:.5 B4:.5 B4:.5 C#5:.5 C#5:.5 D5 D5:.5 C#5:.5 B4 A4:2',d:'Deux petites notes par temps : petits mouvements d\'archet, au milieu.'},
- {u:2,t:'Jingle Bells',ref:'jingle',d:'Rythme rapide et joyeux.'},
- {u:3,t:'La corde de Mi',fix:1,s:'E5 F#5 G#5 A5:2 A5 G#5 F#5 E5:2',d:'La corde la plus aiguë. Même doigté que sur la corde de La.'},
- {u:3,t:'La corde de Sol',fix:1,s:'G3 A3 B3 C4 D4:2 D4 C4 B3 A3 G3:2',d:'La corde grave. Attention, le Do est collé au Si : majeur contre l\'index.'},
- {u:3,t:'Gamme de Sol',fix:1,s:'G3 A3 B3 C4 D4 E4 F#4 G4:2 G4 F#4 E4 D4 C4 B3 A3 G3:2',d:'Sur les cordes de Sol et de Ré.'},
- {u:3,t:'Greensleeves',ref:'green',d:'Un air ancien qui sonne très bien au violon.'},
- {u:4,t:'Gamme de La',fix:1,s:'A4 B4 C#5 D5 E5 F#5 G#5 A5:2 A5 G#5 F#5 E5 D5 C#5 B4 A4:2',d:'Sur les cordes de La et de Mi : le 4e doigt n\'est pas utilisé ici.'},
- {u:4,t:'Canon de Pachelbel',ref:'canon',d:'Un classique du violon : notes longues et belles.'},
- {u:4,t:'La Lettre à Élise',ref:'elise',d:'Le thème célèbre de Beethoven.'},
- {u:4,t:'The Entertainer',ref:'ent',d:'Ton examen final : rapide et précis.'}];
-const U_SAX=[
- {t:'Premiers sons',d:'Souffler et jouer les notes de la main gauche.',c:'#19c37d',c2:'#0f9a60'},
- {t:'La main droite',d:'Descendre dans le grave.',c:'#2f6bff',c2:'#1b4fd6'},
- {t:'La clé d\'octave',d:'Monter dans l\'aigu avec le pouce.',c:'#ff3d8b',c2:'#c4155f'},
- {t:'Vers l\'expert',d:'Toutes les notes et les grands morceaux.',c:'#ff5a36',c2:'#d9401c'}];
-const L_SAX=[
- {u:0,t:'Le Si',fix:1,wr:1,s:'B4:4 B4:4 B4:2 B4:2 B4:4',d:'Index gauche seulement. Souffle longtemps et régulièrement, avec le ventre.'},
- {u:0,t:'Si, La, Sol',fix:1,wr:1,s:'B4:2 A4:2 G4:4 G4 A4 B4:2 B4 A4 G4:2',d:'Les 3 doigts de la main gauche, l\'un après l\'autre.'},
- {u:0,t:'Le Do',fix:1,wr:1,s:'B4 C5 B4 A4 G4:2 A4 B4 C5:2 B4:2 G4:4',d:'Le Do se joue avec le majeur gauche seul.'},
- {u:0,t:'Au clair de la lune en Sol',fix:1,wr:1,s:'G4 G4 G4 A4 B4:2 A4:2 G4 B4 A4 A4 G4:4',d:'Ton premier air, avec seulement Sol, La et Si.'},
- {u:1,t:'Fa, Mi et Ré',fix:1,wr:1,s:'G4 F4 E4:2 E4 F4 G4:2 G4 E4 F4 D4 E4:4',d:'Garde la main gauche fermée et ajoute les doigts de la main droite.'},
- {u:1,t:'Gamme de Do',fix:1,wr:1,s:'C4 D4 E4 F4 G4 A4 B4 C5:2 C5 B4 A4 G4 F4 E4 D4 C4:2',d:'Le Do grave demande l\'auriculaire droit. Souffle un peu plus pour les graves.'},
- {u:1,t:'Frère Jacques',ref:'jacques',d:'Notes détachées : un petit coup de langue sur chaque note.'},
- {u:1,t:'Ode à la joie',ref:'joie',d:'Une mélodie liée : un seul souffle par phrase.'},
- {u:2,t:'La clé d\'octave',fix:1,wr:1,s:'D4:2 D5:2 E4:2 E5:2 F4:2 F5:2 G4:2 G5:2',d:'Même doigté, plus le pouce gauche sur la clé d\'octave : la note monte d\'une octave.'},
- {u:2,t:'Gamme de Sol',fix:1,wr:1,s:'G4 A4 B4 C5 D5 E5 F#5 G5:2 G5 F#5 E5 D5 C5 B4 A4 G4:2',d:'Le Fa dièse se joue avec le majeur droit seul.'},
- {u:2,t:'Jingle Bells',ref:'jingle',d:'Rythme rapide : langue légère.'},
- {u:2,t:'Greensleeves',ref:'green',d:'Un air lent : soigne le son.'},
- {u:3,t:'Gamme chromatique',fix:1,wr:1,s:'C4 C#4 D4 D#4 E4 F4 F#4 G4 G#4 A4 A#4 B4 C5:2',d:'Toutes les notes, une par une, avec les clés de côté.'},
- {u:3,t:'Canon de Pachelbel',ref:'canon',d:'Notes longues : travaille ton souffle.'},
- {u:3,t:'La Lettre à Élise',ref:'elise',d:'Le thème célèbre de Beethoven au saxo.'},
- {u:3,t:'The Entertainer',ref:'ent',d:'Ton examen final, plein de swing.'}];
-
+/* ===== Accords de guitare (positions ouvertes) ===== */
+const EM='E2+B2+E3+G3+B3+E4',AM='A2+E3+A3+C4+E4',CM='C3+E3+G3+C4+E4',GM='G2+B2+D3+G3+B3+G4',DM='D3+A3+D4+F#4',DMI='D3+A3+D4+F4',EMA='E2+B2+E3+G#3+B3+E4',FM='F3+A3+C4+F4',G7='G2+B2+D3+G3+B3+F4',AMA='A2+E3+A3+C#4+E4';
+const chs=(...c)=>c.map(x=>x.includes(':')?x:x+':4').join(' ');
 /* Théorie (fiches + quiz) et cours de solfège */
 const TH={
  notes:{t:'Les 7 notes',sl:[
@@ -480,52 +392,302 @@ const TH={
   {h:'Écrit et entendu',p:'Le saxophone alto est en Mi♭ : quand tu lis et joues un Do, on entend un Mi♭. Les partitions de saxo sont écrites pour ça.'},
   {h:'Pourquoi ?',p:'Grâce à ça, tous les saxophones (soprano, alto, ténor) utilisent les mêmes doigtés pour les mêmes notes écrites. Dans Solo, les noms affichés sont les notes écrites.'},
   {h:'Le son',p:'Le son vient de l\'anche qui vibre contre le bec. Lèvres fermes, souffle régulier avec le ventre. La clé d\'octave, au pouce gauche, fait monter d\'une octave.'}],
-  q:[{p:'Le saxophone alto est en…',a:'Mi♭',o:['Do','Si♭','Fa']},{p:'Un Do écrit au sax alto sonne…',a:'Mi♭',o:['Do','Si♭','La']},{p:'La clé d\'octave se joue avec…',a:'Le pouce gauche',o:['Le pouce droit','L\'index gauche','Le petit doigt']},{p:'Le son du saxo vient de…',a:'L\'anche',o:['La clé d\'octave','Le pavillon','Les tampons']},{p:'Le souffle doit venir…',a:'Du ventre',o:['Des joues','De la gorge','Du nez']}]}
+  q:[{p:'Le saxophone alto est en…',a:'Mi♭',o:['Do','Si♭','Fa']},{p:'Un Do écrit au sax alto sonne…',a:'Mi♭',o:['Do','Si♭','La']},{p:'La clé d\'octave se joue avec…',a:'Le pouce gauche',o:['Le pouce droit','L\'index gauche','Le petit doigt']},{p:'Le son du saxo vient de…',a:'L\'anche',o:['La clé d\'octave','Le pavillon','Les tampons']},{p:'Le souffle doit venir…',a:'Du ventre',o:['Des joues','De la gorge','Du nez']}]},
+ minor:{t:'Le mode mineur',sl:[
+  {h:'Majeur et mineur',p:'Une gamme mineure sonne plus sombre, plus triste. La gamme de La mineur utilise les mêmes touches blanches que Do majeur, mais en partant de La.',v:{n:'A3 B3 C4 D4 E4 F4 G4 A4'}},
+  {h:'Les relatives',p:'Chaque gamme majeure a une « relative » mineure qui part de sa 6e note : Do majeur et La mineur, Sol majeur et Mi mineur, Fa majeur et Ré mineur. Elles partagent les mêmes notes.'},
+  {h:'L\'accord mineur',p:'C\'est la tierce mineure (3 demi-tons) qui donne la couleur. La mineur = La-Do-Mi. Ré mineur = Ré-Fa-La. Mi mineur = Mi-Sol-Si.',v:{n:'A3+C4+E4:2 D4+F4+A4:2'}}],
+  q:[{p:'La gamme de La mineur utilise…',a:'Les mêmes notes que Do majeur',o:['Un Fa♯','Que des touches noires','Un Si♭']},{p:'La relative mineure de Do majeur ?',a:'La mineur',o:['Mi mineur','Ré mineur','Do mineur']},{p:'La relative mineure de Sol majeur ?',a:'Mi mineur',o:['La mineur','Si mineur','Ré mineur']},{p:'Les notes de Ré mineur ?',a:'Ré – Fa – La',o:['Ré – Fa♯ – La','Ré – Sol – Si','Ré – Mi – Fa']},{p:'Le mode mineur sonne plutôt…',a:'Sombre ou triste',o:['Joyeux et brillant','Faux','Plus rapide']}]},
+ keysig:{t:'L\'armure',sl:[
+  {h:'L\'armure',p:'Les dièses ou bémols placés au début de chaque ligne, juste après la clé, forment l\'armure. Ils s\'appliquent à toutes les notes du même nom, dans tout le morceau.'},
+  {h:'L\'ordre des dièses',p:'Toujours le même ordre : Fa, Do, Sol, Ré, La, Mi, Si. 1 dièse (Fa♯) = Sol majeur. 2 dièses (Fa♯, Do♯) = Ré majeur.'},
+  {h:'L\'ordre des bémols',p:'L\'ordre inverse : Si, Mi, La, Ré, Sol, Do, Fa. 1 bémol (Si♭) = Fa majeur. 2 bémols (Si♭, Mi♭) = Si♭ majeur.'},
+  {h:'Le bécarre ♮',p:'Le bécarre annule un dièse ou un bémol : la note redevient naturelle jusqu\'à la fin de la mesure.'}],
+  q:[{p:'1 dièse à l\'armure, c\'est…',a:'Sol majeur',o:['Ré majeur','Fa majeur','Do majeur']},{p:'Le premier dièse est toujours…',a:'Fa♯',o:['Do♯','Sol♯','Si♯']},{p:'Le premier bémol est toujours…',a:'Si♭',o:['Mi♭','La♭','Fa♭']},{p:'Fa majeur a à l\'armure…',a:'1 bémol',o:['1 dièse','2 dièses','Rien']},{p:'Le bécarre sert à…',a:'Annuler une altération',o:['Monter d\'une octave','Allonger la note','Répéter la mesure']},{p:'2 dièses, c\'est…',a:'Ré majeur',o:['Sol majeur','La majeur','Mi majeur']}]},
+ intervals:{t:'Les intervalles',sl:[
+  {h:'Mesurer un écart',p:'Un intervalle est l\'écart entre deux notes. On compte les deux notes et celles entre elles : Do-Ré-Mi = 3 notes, donc Do-Mi est une tierce.',v:{n:'C4 E4'}},
+  {h:'Les noms',p:'Seconde (Do-Ré), tierce (Do-Mi), quarte (Do-Fa), quinte (Do-Sol), sixte (Do-La), septième (Do-Si), octave (Do-Do).',v:{n:'C4 D4 C4 E4 C4 F4 C4 G4 C4 C5'}},
+  {h:'Les retenir à l\'oreille',p:'Associe chaque intervalle à un début de chanson : la seconde ouvre Frère Jacques (Do-Ré), la tierce When the Saints (Do-Mi), la quarte Amazing Grace (Sol-Do), la quinte Ah ! vous dirai-je (Do-Sol).'}],
+  q:[{p:'Do-Mi, c\'est…',a:'Une tierce',o:['Une seconde','Une quarte','Une quinte']},{p:'Do-Sol, c\'est…',a:'Une quinte',o:['Une quarte','Une sixte','Une tierce']},{p:'Ré-Mi, c\'est…',a:'Une seconde',o:['Une tierce','Une octave','Une quarte']},{p:'Do grave et Do aigu, c\'est…',a:'Une octave',o:['Une septième','Une quinte','Un unisson']},{p:'Mi-La, c\'est…',a:'Une quarte',o:['Une tierce','Une quinte','Une sixte']},{p:'Ah ! vous dirai-je commence par…',a:'Une quinte',o:['Une seconde','Une tierce','Une octave']}]},
+ tempo:{t:'Tempo et nuances',sl:[
+  {h:'Le tempo',p:'Le tempo est la vitesse du morceau, en battements par minute (bpm). Lento = lent, Moderato = modéré, Allegro = rapide, Presto = très rapide.'},
+  {h:'Les nuances',p:'p (piano) = doux. f (forte) = fort. mf = moyennement fort. Crescendo = de plus en plus fort. Decrescendo = de moins en moins fort.'},
+  {h:'Le phrasé',p:'Legato : les notes sont liées, sans coupure. Staccato (un point au-dessus de la note) : les notes sont courtes et détachées.'}],
+  q:[{p:'Allegro veut dire…',a:'Rapide',o:['Lent','Doux','Fort']},{p:'Un p sous la note veut dire…',a:'Doux',o:['Fort','Pause','Pédale']},{p:'Crescendo, c\'est…',a:'De plus en plus fort',o:['De plus en plus vite','De moins en moins fort','Répéter']},{p:'Staccato, c\'est…',a:'Notes courtes et détachées',o:['Notes liées','Notes très longues','Notes fortes']},{p:'Le tempo se mesure en…',a:'Battements par minute',o:['Notes par mesure','Secondes par note','Décibels']},{p:'Legato, c\'est…',a:'Notes liées',o:['Notes détachées','Notes rapides','Silence']}]}
+
 };
-const thItem=(k,u)=>({u,t:TH[k].t,th:1,sl:TH[k].sl,q:TH[k].q,d:'Fiches et quiz.'});
-function insTh(L,list){[...list].reverse().sort((a,b)=>b[0]-a[0]).forEach(([at,k])=>{const u=(L[at]||L[L.length-1]).u;L.splice(at,0,thItem(k,u))})}
-insTh(L_PIANO,[[0,'notes'],[5,'staff'],[5,'rhythm'],[10,'bass'],[16,'chords'],[21,'scale'],[21,'alter']]);
-insTh(L_GUI,[[0,'notes'],[0,'tab'],[5,'staff'],[5,'rhythm'],[10,'chords'],[23,'scale'],[23,'alter']]);
-insTh(L_VIO,[[0,'notes'],[0,'vio'],[5,'staff'],[9,'rhythm'],[12,'scale'],[16,'alter']]);
-insTh(L_SAX,[[0,'notes'],[0,'sax'],[4,'staff'],[4,'rhythm'],[8,'scale'],[12,'alter']]);
+/* ===== Piano ===== */
+const ALB='C3:.5 G3:.5 E3:.5 G3:.5 C3:.5 G3:.5 E3:.5 G3:.5 C3:.5 A3:.5 F3:.5 A3:.5 C3:.5 A3:.5 F3:.5 A3:.5 B2:.5 G3:.5 D3:.5 G3:.5 B2:.5 G3:.5 D3:.5 G3:.5 C3:.5 G3:.5 E3:.5 G3:.5 C3:2';
+const ALBF='5 1 3 1 5 1 3 1 5 1 2 1 5 1 2 1 5 1 3 1 5 1 3 1 5 1 3 1 5';
+const C_PIANO=course('les',[
+ ['Découvrir le clavier','Trouver les notes et poser ses 5 doigts.',[T('notes'),
+  P('Trouve les Do','C4:2 C5:2 C4:2 C3:2 C4:4',{hands:'right',rf:'1 1 1 1 1',d:'Le Do est la touche blanche juste à gauche des groupes de 2 touches noires. Joue-les tous avec le pouce.'}),
+  P('Do, Ré, Mi','C4 D4 E4:2 E4 D4 C4:2 C4 D4 E4 D4 C4:4',{hands:'right',d:'Pouce sur le Do, index sur le Ré, majeur sur le Mi. Chaque doigt garde sa touche.'}),
+  P('Les 5 doigts, main droite','C4 D4 E4 F4 G4:2 G4 F4 E4 D4 C4:2 C4 E4 G4 E4 C4:4',{hands:'right',d:'Un doigt par touche, de Do à Sol. Garde la main ronde, comme si tu tenais une balle.'}),
+  PL('Les 5 doigts, main gauche','C3 D3 E3 F3 G3:2 G3 F3 E3 D3 C3:2 C3 E3 G3 E3 C3:4',{d:'À la main gauche, c\'est l\'inverse : le petit doigt (5) sur le Do, le pouce (1) sur le Sol.'}),
+  S('hot','right','Ton tout premier morceau, avec seulement 3 notes : Mi, Ré, Do.')]],
+ ['Premières mélodies','Jouer des airs connus à la main droite.',[T('staff'),S('mary','right'),S('lune','right','La dernière phrase sort de la position : laisse ta main glisser.'),
+  P('Sauts dans la main','C4 E4 G4:2 G4 E4 C4:2 D4 F4 E4 G4 C4:4',{hands:'right',d:'Tu sautes une touche sur deux sans bouger la main.'}),S('maman','right')]],
+ ['Le rythme','Notes longues, notes courtes et croches.',[T('rhythm'),
+  P('Blanches et noires','C4:2 C4:2 D4 D4 E4:2 E4 E4 D4 D4 C4:4',{hands:'right',d:'Une barre longue = une note tenue. Compte : 1-2 pour une blanche, 1 pour une noire.'}),
+  P('Les croches','C4:.5 D4:.5 E4 E4:.5 D4:.5 C4 C4:.5 C4:.5 D4:.5 D4:.5 E4 C4:2',{hands:'right',d:'Deux croches = deux notes rapides dans un seul temps.'}),
+  S('jacques','right'),S('row','right','Un morceau à 6/8 : ça balance comme une barque.')]],
+ ['La main gauche','Donner autant d\'agilité à la main gauche.',[T('bass'),
+  PL('Basses Do et Sol','C3:2 G2:2 C3:2 G2:2 C3 G2 C3 G2 C3:4',{lf:'1 5 1 5 1 5 1 5 1',d:'Pouce sur le Do, petit doigt sur le Sol plus grave.'}),
+  PL('Marie avait un mouton, main gauche',tr(SG('mary').s,-12),{d:'La mélodie, jouée cette fois par la main gauche.'}),
+  PL('Au clair de la lune, main gauche',tr('C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4',-12),{d:'Même mélodie, une octave plus bas.'}),
+  S('maman','left','Seulement la main gauche du morceau : Do, Fa et Sol.')]],
+ ['Coordination des mains','Faire travailler les deux mains ensemble.',[
+  P('Question-réponse','C4 D4 E4:2 R:4 E4 F4 G4:2 R:4 G4 F4 E4 D4 C4:4',{hands:'both',lh:'R:4 C3 D3 E3:2 R:4 E3 F3 G3:2 G3 F3 E3 D3 C3:4',d:'Une main joue, l\'autre répond. À la fin, les deux jouent ensemble.'}),
+  P('Mains ensemble','C4 D4 E4 F4 G4:2 G4 F4 E4 D4 C4:2',{hands:'both',lh:'C3 D3 E3 F3 G3:2 G3 F3 E3 D3 C3:2',d:'Même mélodie aux deux mains, mais pas les mêmes doigts.'}),
+  P('Mouvement contraire','C4 D4 E4 F4 G4:2 G4 F4 E4 D4 C4:2',{hands:'both',lh:'C3 B2 A2 G2 F2:2 F2 G2 A2 B2 C3:2',rf:'1 2 3 4 5 5 4 3 2 1',lf:'1 2 3 4 5 5 4 3 2 1',d:'Les mains s\'écartent puis se rapprochent, comme un miroir.'}),
+  P('Une main tient, l\'autre bouge','C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 D4:2 C4:2',{hands:'both',lh:'C3:4 G2:4 C3:4 G2:2 C3:2',lf:'1 5 1 5 1',d:'La main gauche garde la note pendant que la droite continue.'}),
+  S('lune','both','Ton premier morceau complet à deux mains.')]],
+ ['Premiers morceaux à 2 mains','Des airs entiers avec accompagnement.',[S('hot','both'),S('mary','both'),S('london','both'),S('joie','both'),S('petitjean','both')]],
+ ['Nouvelle position : Sol','Déplacer la main sur une autre position.',[
+  P('Position de Sol, main droite','G4 A4 B4 C5 D5:2 D5 C5 B4 A4 G4:2 G4 B4 D5 B4 G4:4',{hands:'right',rf:'1 2 3 4 5 5 4 3 2 1 1 3 5 3 1',d:'Pouce sur le Sol, puis un doigt par touche jusqu\'au Ré.'}),
+  PL('Position de Sol, main gauche','G2 A2 B2 C3 D3:2 D3 C3 B2 A2 G2:2 G2 B2 D3 B2 G2:4',{lf:'5 4 3 2 1 1 2 3 4 5 5 3 1 3 5',d:'Petit doigt sur le Sol grave, pouce sur le Ré.'}),
+  P('Mains ensemble en Sol','G4 A4 B4 C5 D5:2 D5 C5 B4 A4 G4:2',{hands:'both',lh:'G2 A2 B2 C3 D3:2 D3 C3 B2 A2 G2:2',rf:'1 2 3 4 5 5 4 3 2 1',lf:'5 4 3 2 1 1 2 3 4 5',d:'Les deux mains en position de Sol.'}),
+  S('oldmac','right'),S('oldmac','both')]],
+ ['Les accords','Jouer plusieurs notes en même temps.',[T('chords'),
+  PL('Accords Do, Fa, Sol','C3+E3+G3:4 C3+F3+A3:4 B2+D3+G3:4 C3+E3+G3:4',{d:'Ces 3 accords suffisent pour accompagner des centaines de chansons.'}),
+  P('Accord et mélodie','E4 D4 C4:2 F4:2 C4:2 D4 E4 F4 D4 C4:4',{hands:'both',lh:'C3+E3+G3:4 C3+F3+A3:4 B2+D3+G3:4 C3+E3+G3:4',d:'Pose l\'accord, garde-le, et joue la mélodie par-dessus.'}),
+  PL('Accords en Sol : Sol, Do, Ré','G2+B2+D3:4 G2+C3+E3:4 F#2+A2+D3:4 G2+B2+D3:4',{d:'Les 3 accords principaux de Sol, sans bouger la main.'}),
+  S('jingle','both')]],
+ ['Accompagnements','Les grands styles d\'accompagnement.',[
+  PL('Basse d\'Alberti',ALB,{lf:ALBF,d:'L\'accord note par note : bas, haut, milieu, haut. Mozart l\'utilisait partout.'}),
+  P('Alberti et mélodie','E4:4 F4:4 D4:4 E4:2 C4:2',{hands:'both',lh:ALB,lf:ALBF,d:'Notes longues à droite, la gauche tourne.'}),
+  PL('Basse et accord','C3 E3+G3 G2 E3+G3 F2 F3+A3 C3 F3+A3 G2 F3+B3 D3 F3+B3 C3:2 E3+G3:2',{d:'Une basse, puis l\'accord : l\'accompagnement « pompe » de la musique populaire.'}),
+  PL('La valse','C3 E3+G3 E3+G3 G2 F3+B3 F3+B3 G2 F3+B3 F3+B3 C3 E3+G3 E3+G3',{d:'Une basse et deux accords : 1-2-3, 1-2-3.'}),
+  S('amazing','both'),S('birthday','both')]],
+ ['Gammes et passage du pouce','Sortir de la position de 5 notes.',[T('scale'),T('alter'),
+  P('Gamme de Do, main droite',scl('C4'),{hands:'right',rf:FRH,d:'Après le Mi, le pouce passe sous la main pour jouer le Fa.'}),
+  PL('Gamme de Do, main gauche',scl('C3'),{lf:FLH,d:'En montant, le majeur passe par-dessus le pouce.'}),
+  P('Gamme de Do, mains ensemble',scl('C4'),{hands:'both',lh:scl('C3'),rf:FRH,lf:FLH,d:'Les passages de pouce ne tombent pas en même temps : va lentement.'}),
+  P('Gamme de Sol, main droite',scl('G4'),{hands:'right',rf:FRH,d:'Même doigté que Do. Le Fa devient Fa♯.'}),
+  PL('Gamme de Sol, main gauche',scl('G2'),{lf:FLH,d:'Même doigté que Do à la main gauche.'})]],
+ ['Arpèges et extension','Ouvrir la main sur toute l\'octave.',[
+  P('Arpèges de Do et Fa','C4 E4 G4 C5 G4 E4 C4:2 F4 A4 C5 F5 C5 A4 F4:2',{hands:'both',lh:'C3 E3 G3 C4 G3 E3 C3:2 F2 A2 C3 F3 C3 A2 F2:2',rf:'1 2 3 5 3 2 1 1 2 3 5 3 2 1',lf:'5 3 2 1 2 3 5 5 3 2 1 2 3 5',d:'L\'accord déplié. Ouvre bien les doigts.'}),
+  P('Arpège de Sol','G4 B4 D5 G5 D5 B4 G4:2',{hands:'both',lh:'G2 B2 D3 G3 D3 B2 G2:2',rf:'1 2 3 5 3 2 1',lf:'5 3 2 1 2 3 5',d:'Même geste sur l\'accord de Sol.'}),
+  S('green','both'),S('canon','both')]],
+ ['Le mode mineur','La couleur sombre de la musique.',[T('minor'),
+  P('Gamme de La mineur, main droite',scl('A4',NMIN),{hands:'right',rf:FRH,d:'Les touches blanches, mais en partant de La.'}),
+  PL('Gamme de La mineur, main gauche',scl('A2',NMIN),{lf:FLH,d:'Même doigté que la gamme de Do.'}),
+  PL('La m, Ré m, Mi','A2+C3+E3:4 A2+D3+F3:4 G#2+B2+E3:4 A2+C3+E3:4',{d:'Les accords typiques du mineur. Le Mi majeur (avec Sol♯) ramène vers La.'}),
+  S('elise','right','La mélodie seule de La Lettre à Élise.')]],
+ ['Rythmes avancés','Croches, notes pointées et syncopes.',[
+  P('Croches contre noires',rep('C4:.5 D4:.5 E4:.5 F4:.5 G4:.5 F4:.5 E4:.5 D4:.5',2)+' C4:4',{hands:'both',lh:'C3 G2 C3 G2 C3 G2 C3 G2 C3:4',rf:'1 2 3 4 5 4 3 2 1 2 3 4 5 4 3 2 1',lf:'1 5 1 5 1 5 1 5 1',d:'La droite va deux fois plus vite que la gauche.'}),
+  P('Le rythme pointé','C4:1.5 D4:.5 E4:1.5 F4:.5 G4:2 G4:2 E4:1.5 D4:.5 C4:2 C4:4',{hands:'both',lh:'C3:4 C3:4 G2:4 C3:4',lf:'1 1 5 1',d:'Une note longue, une très courte : ça sautille.'}),
+  P('La syncope','C4 D4:2 E4 E4 F4:2 G4 G4:.5 E4 C4:.5 D4:2 C4:4',{hands:'both',lh:'C3:4 C3:4 G2:4 C3:4',lf:'1 1 5 1',d:'La note longue tombe entre les temps : garde la main gauche bien régulière.'}),
+  S('saints','both'),S('susanna','both')]],
+ ['Nouvelles tonalités','Jouer avec des dièses et des bémols.',[T('keysig'),
+  P('Gamme de Ré, main droite',scl('D4'),{hands:'right',rf:FRH,d:'Deux dièses : Fa♯ et Do♯.'}),
+  P('Gamme de Fa, main droite',scl('F4'),{hands:'right',rf:FRHF,d:'Un bémol : Si♭ (affiché La♯, c\'est la même touche). Le pouce passe après le 4e doigt.'}),
+  S('douce','both'),S('auld','both')]],
+ ['Indépendance des mains','Chaque main a son propre rôle.',[T('tempo'),
+  P('Mélodie à gauche, accords à droite','C4+E4+G4:4 C4+F4+A4:4 B3+D4+G4:4 C4+E4+G4:4',{hands:'both',lh:'C3 D3 E3 G3 F3 E3 D3 C3 B2 C3 D3 G2 C3:4',d:'Les rôles s\'inversent : la main gauche chante, la droite accompagne.'}),
+  P('Main gauche rapide','G4:2 E4:2 A4:2 F4:2 G4:2 F4:2 E4:4',{hands:'both',lh:ALB,lf:ALBF,d:'Notes lentes à droite contre croches régulières à gauche.'}),
+  S('yankee','both')]],
+ ['Le répertoire','Les grands morceaux du parcours.',[S('minuet','both','Un classique de l\'apprentissage du piano : 32 mesures, deux mains.'),S('elise','both'),S('ent','both')]]
+]);
 
-const U_SOLF=[
- {t:'Lire en clé de sol',d:'Reconnaître les notes sur la portée.',c:'#19c37d',c2:'#0f9a60'},
- {t:'Lire en clé de fa',d:'Les notes graves de la main gauche.',c:'#2f6bff',c2:'#1b4fd6'},
- {t:'Le rythme',d:'Figures de notes et nombre de temps.',c:'#ffb000',c2:'#c98a00'},
- {t:'Oreille : grave et aigu',d:'Comparer deux sons.',c:'#ff3d8b',c2:'#c4155f'},
- {t:'Oreille : les notes',d:'Reconnaître une note à partir du Do.',c:'#8a4dff',c2:'#6a2fe0'},
- {t:'Oreille : les intervalles',d:'Mesurer l\'écart entre deux notes.',c:'#00b3c7',c2:'#008a99'},
- {t:'Oreille : les accords',d:'Majeur, mineur et nombre de notes.',c:'#ff7a1a',c2:'#d65c00'},
- {t:'Dictée musicale',d:'Retrouver une petite mélodie.',c:'#ff5a36',c2:'#d9401c'}];
+/* ===== Guitare ===== */
+const C_GUI=course('gui',[
+ ['Découvrir la guitare','Les cordes et les premières notes.',[T('notes'),T('tab'),
+  P('Les cordes à vide','E4:2 B3:2 G3:2 D3:2 A2:2 E2:2 A2:2 D3:2 G3:2 B3:2 E4:4',{fix:1,d:'Les 6 cordes sans appuyer, de la plus fine (Mi aigu) à la plus grosse (Mi grave).'}),
+  P('Mi, Fa, Sol sur la corde aiguë','E4 F4 G4:2 G4 F4 E4:2 E4 G4 F4 E4 E4:4',{fix:1,d:'Case 1 avec l\'index, case 3 avec l\'annulaire. Appuie juste derrière la frette.'}),
+  P('La corde de Si','B3 C4 D4:2 D4 C4 B3:2 B3 D4 C4 B3 B3:4',{fix:1,d:'Même geste sur la 2e corde.'}),S('hot')]],
+ ['Premières mélodies','Des airs sur les cordes aiguës.',[
+  P('Deux cordes','B3 C4 D4 E4 F4 G4:2 G4 F4 E4 D4 C4 B3:2',{fix:1,d:'Passe d\'une corde à l\'autre sans regarder la main droite.'}),
+  P('La corde de Sol','G3 A3 B3 C4 D4:2 D4 C4 B3 A3 G3:2',{fix:1,d:'Sol à vide, La case 2 avec le majeur.'}),S('mary'),S('lune'),S('maman')]],
+ ['Lire et compter','La portée et le rythme.',[T('staff'),T('rhythm'),S('jacques'),S('row'),S('london')]],
+ ['La première position','Toutes les notes des premières cases.',[
+  P('Gamme de Do','C3 D3 E3 F3 G3 A3 B3 C4:2 C4 B3 A3 G3 F3 E3 D3 C3:2',{fix:1,d:'Doigt = numéro de case : case 1 index, case 2 majeur, case 3 annulaire.'}),
+  P('Corde de Ré : Ré, Mi, Fa','D3 E3 F3:2 F3 E3 D3:2 D3 F3 E3 D3 D3:4',{fix:1,d:'Ré à vide, Mi case 2, Fa case 3.'}),
+  P('Corde de La : La, Si, Do','A2 B2 C3:2 C3 B2 A2:2 A2 C3 B2 A2 A2:4',{fix:1,d:'La à vide, Si case 2, Do case 3.'}),
+  P('Les basses','E2 F2 G2:2 A2 B2 C3:2 C3 B2 A2 G2 F2:2 E2:4',{fix:1,d:'Les grosses cordes : ce sont elles qui feront les basses.'}),S('joie'),S('petitjean')]],
+ ['Premiers accords','Les deux accords les plus faciles.',[T('chords'),
+  P('Accord de Mi mineur',chs(EM,EM,EM,EM),{fix:1,poly:1,d:'Majeur case 2 corde La, annulaire case 2 corde Ré. Gratte les 6 cordes. À l\'écran, touche chaque rond bleu.'}),
+  P('Accord de La mineur',chs(AM,AM,AM,AM),{fix:1,poly:1,d:'Index case 1 corde Si, majeur et annulaire case 2. Ne gratte pas le Mi grave.'}),
+  P('Mi mineur et La mineur',chs(EM,AM,EM,AM),{fix:1,poly:1,d:'Même dessin de main, décalé d\'une corde.'})]],
+ ['Accords majeurs','Do, Sol et Ré.',[
+  P('Accord de Do',chs(CM,CM,CM,CM),{fix:1,poly:1,d:'Annulaire case 3 corde La, majeur case 2 corde Ré, index case 1 corde Si.'}),
+  P('Accord de Sol',chs(GM,GM,GM,GM),{fix:1,poly:1,d:'Majeur case 3 Mi grave, index case 2 corde La, annulaire case 3 Mi aigu.'}),
+  P('Accord de Ré',chs(DM,DM,DM,DM),{fix:1,poly:1,d:'Un petit triangle sur les 3 cordes aiguës. Ne gratte que 4 cordes.'}),
+  P('Do et Sol',chs(CM,GM,CM,GM),{fix:1,poly:1,d:'Prépare les doigts pendant le dernier temps.'})]],
+ ['Changer d\'accord','Enchaîner sans s\'arrêter.',[
+  P('Les 4 accords de la pop',chs(GM,DM,EM,CM,GM,DM,EM,CM),{fix:1,poly:1,d:'Sol, Ré, Mi mineur, Do : des centaines de chansons utilisent ces 4 accords.'}),
+  P('Accord de Ré mineur',chs(DMI,DMI,DMI,DMI),{fix:1,poly:1,d:'Comme Ré, mais l\'index descend case 1 sur le Mi aigu.'}),
+  P('Accord de Mi majeur',chs(EMA,EMA,EMA,EMA),{fix:1,poly:1,d:'Comme Mi mineur, plus l\'index case 1 corde de Sol.'}),
+  P('Petit accord de Fa',chs(FM,FM,FM,FM),{fix:1,poly:1,d:'Index couché sur les 2 cordes aiguës case 1. Ne gratte que 4 cordes.'}),
+  P('La m, Ré m, Mi',chs(AM,DMI,EMA,AM),{fix:1,poly:1,d:'L\'enchaînement typique du mineur.'})]],
+ ['Rythmes de grattage','Faire sonner les accords en rythme.',[
+  P('Basse puis accord','C3:2 E3+G3+C4+E4:2 G2:2 B2+D3+G3+B3+G4:2 C3:2 E3+G3+C4+E4:2 G2:2 B2+D3+G3+B3+G4:2',{fix:1,poly:1,d:'La basse seule, puis le reste de l\'accord : le rythme de base de la folk.'}),
+  P('La valse','C3 E3+G3+C4+E4 E3+G3+C4+E4 G2 D3+G3+B3 D3+G3+B3 C3 E3+G3+C4+E4 E3+G3+C4+E4 C3:3',{fix:1,poly:1,d:'Basse, accord, accord : 1-2-3.'}),
+  P('Grattage régulier',[CM,CM,CM,CM,GM,GM,GM,GM,AM,AM,AM,AM,EM,EM,EM,EM].join(' '),{fix:1,poly:1,d:'Un coup par temps, bien régulier.'}),
+  S('birthday'),S('amazing')]],
+ ['Arpèges','Jouer les accords note par note.',[
+  P('Arpège de Do',rep('C3:.5 E3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5 E3:.5',2)+' C3:4',{fix:1,d:'Garde l\'accord posé et joue les cordes une par une.'}),
+  P('Arpège de La mineur',rep('A2:.5 E3:.5 A3:.5 C4:.5 E4:.5 C4:.5 A3:.5 E3:.5',2)+' A2:4',{fix:1,d:'Laisse sonner les cordes.'}),
+  P('Arpège de Sol',rep('G2:.5 B2:.5 D3:.5 G3:.5 B3:.5 G3:.5 D3:.5 B2:.5',2)+' G2:4',{fix:1,d:'Le pouce joue la basse, les autres doigts les cordes aiguës.'}),
+  P('Arpège de Mi mineur',rep('E2:.5 B2:.5 E3:.5 G3:.5 B3:.5 G3:.5 E3:.5 B2:.5',2)+' E2:4',{fix:1,d:'Un arpège très utilisé dans les ballades.'}),S('green')]],
+ ['Accompagner une chanson','Les accords des morceaux de la playlist.',[
+  P('Accords de Joyeux anniversaire',chs(CM+':3',GM+':3',GM+':3',CM+':3',CM+':3',FM+':3',GM+':3',CM+':3'),{fix:1,poly:1,d:'Un accord par mesure de 3 temps. Chante la mélodie en même temps.'}),
+  P('Accords de When the Saints',chs(CM,CM,CM,CM,CM,CM,CM,GM,CM,CM,CM,FM,CM,CM,GM,CM),{fix:1,poly:1,d:'Do presque tout le temps, Sol et Fa aux bons moments.'}),
+  P('Accords de Jingle Bells',chs(CM,CM,CM,CM,FM,CM,GM,GM),{fix:1,poly:1,d:'Le refrain : Do, Fa, Sol.'}),S('jingle')]],
+ ['Le mode mineur','Gammes et accords mineurs.',[T('minor'),
+  P('Gamme de La mineur',scl('A2',NMIN),{fix:1,d:'Sur les cordes de La, Ré et Sol, en première position.'}),
+  P('La m, Mi m, Ré m',chs(AM,EM,DMI,AM),{fix:1,poly:1,d:'Trois accords mineurs qui s\'enchaînent bien.'}),S('elise')]],
+ ['Les gammes','Gammes majeures et mineures.',[T('scale'),T('alter'),
+  P('Gamme de Sol','G2 A2 B2 C3 D3 E3 F#3 G3:2 G3 F#3 E3 D3 C3 B2 A2 G2:2',{fix:1,d:'Le Fa♯ est case 4 sur la corde de Ré : auriculaire.'}),
+  P('Gamme de Ré',scl('D3'),{fix:1,d:'Deux dièses : Fa♯ et Do♯.'}),
+  P('Gamme de Mi mineur',scl('E2',NMIN),{fix:1,d:'Elle part de la corde la plus grave.'})]],
+ ['Accords de septième','Des couleurs plus riches.',[
+  P('Accord de Sol 7',chs(G7,G7,G7,G7),{fix:1,poly:1,d:'Comme Sol, mais l\'index case 1 sur le Mi aigu.'}),
+  P('Do, Fa, Sol 7, Do',chs(CM,FM,G7,CM),{fix:1,poly:1,d:'Le Sol 7 donne envie de revenir au Do.'}),
+  P('Accord de La majeur',chs(AMA,AMA,AMA,AMA),{fix:1,poly:1,d:'Trois doigts serrés case 2 sur les cordes Ré, Sol et Si.'}),
+  P('Blues en La',chs(AMA,AMA,AMA,AMA,DM,DM,AMA,AMA,EMA,DM,AMA,EMA),{fix:1,poly:1,d:'La grille de blues à 12 mesures : La, Ré, Mi.'})]],
+ ['Mélodies avancées','Des airs plus longs et plus rythmés.',[T('keysig'),S('susanna'),S('saints'),S('auld'),S('douce')]],
+ ['Le répertoire','Les grands morceaux.',[T('tempo'),S('minuet'),S('canon'),S('ent'),S('yankee')]]
+]);
+
+/* ===== Violon ===== */
+const C_VIO=course('vio',[
+ ['Découvrir le violon','Les cordes à vide et le premier doigt.',[T('notes'),T('vio'),
+  P('Les cordes à vide','G3:2 D4:2 A4:2 E5:2 A4:2 D4:2 G3:4',{fix:1,d:'Sol, Ré, La, Mi sans doigt. Archet droit, parallèle au chevalet.'}),
+  P('Le premier doigt','A4 B4 A4:2 B4 A4 B4:2 A4 A4 B4 B4 A4:4',{fix:1,d:'Sur la corde de La, l\'index joue Si.'}),S('hot')]],
+ ['Doigts 1, 2, 3','Trois doigts sur la corde de La.',[
+  P('Doigts 1, 2, 3 sur La','A4 B4 C#5 D5:2 D5 C#5 B4 A4:2 A4 C#5 B4 D5 A4:4',{fix:1,d:'Majeur collé contre l\'annulaire pour Do♯ et Ré.'}),S('mary'),S('lune')]],
+ ['La corde de Ré','Même dessin de main sur une autre corde.',[
+  P('La corde de Ré','D4 E4 F#4 G4 A4:2 A4 G4 F#4 E4 D4:2',{fix:1,d:'Le La final se joue à vide sur la corde voisine.'}),
+  P('Gamme de Ré',scl('D4'),{fix:1,d:'La gamme la plus naturelle du violon.'}),
+  P('Changer de corde','D4 A4 D4 A4 A4 E5 A4 E5 D4:4',{fix:1,d:'Lève ou baisse le coude pour changer de corde.'}),S('maman')]],
+ ['Lire et compter','La portée et le rythme.',[T('staff'),T('rhythm'),S('jacques'),S('row'),S('london')]],
+ ['L\'archet','Longueur et vitesse d\'archet.',[
+  P('Longues et courtes','A4:4 A4:2 A4:2 A4 A4 A4 A4 A4:4',{fix:1,d:'Tout l\'archet pour 4 temps, la moitié pour 2 temps.'}),
+  P('Les croches','A4:.5 A4:.5 B4:.5 B4:.5 C#5:.5 C#5:.5 D5 D5:.5 C#5:.5 B4 A4:2',{fix:1,d:'Petits mouvements au milieu de l\'archet.'}),
+  P('Notes répétées','A4:.5 A4:.5 A4:.5 A4:.5 E5:.5 E5:.5 E5:.5 E5:.5 D5:.5 D5:.5 D5:.5 D5:.5 A4:2',{fix:1,d:'Archet souple, poignet détendu.'}),S('petitjean')]],
+ ['Mélodies en Ré','Des airs connus en première position.',[S('joie'),S('jingle'),S('birthday')]],
+ ['La corde de Mi','La corde la plus aiguë.',[
+  P('La corde de Mi','E5 F#5 G#5 A5:2 A5 G#5 F#5 E5:2',{fix:1,d:'Même doigté que sur la corde de La.'}),
+  P('Gamme de La',scl('A4'),{fix:1,d:'Sur les cordes de La et de Mi.'}),S('oldmac')]],
+ ['La corde de Sol','La corde la plus grave.',[
+  P('La corde de Sol','G3 A3 B3 C4 D4:2 D4 C4 B3 A3 G3:2',{fix:1,d:'Le Do est collé au Si.'}),
+  P('Gamme de Sol',scl('G3'),{fix:1,d:'Sur les cordes de Sol et de Ré.'}),
+  P('Croisements de cordes','G3 D4 A4 E5 A4 D4 G3:2',{fix:1,d:'Les 4 cordes à la suite : le bras suit, comme un escalier.'}),S('amazing')]],
+ ['Les gammes','Gammes sur une et deux octaves.',[T('scale'),
+  P('Gamme de Do',scl('C4'),{fix:1,d:'Le Do de départ se joue au 3e doigt sur la corde de Sol.'}),
+  P('Gamme de Sol sur 2 octaves',scl('G3',MAJ,2),{fix:1,d:'Toute la première position, du Sol grave au Sol aigu.'})]],
+ ['Le mode mineur','Les couleurs sombres du violon.',[T('minor'),
+  P('Gamme de La mineur',scl('A4',NMIN),{fix:1,d:'Le Do et le Fa sont naturels : doigts 2 bas.'}),
+  P('Gamme de Ré mineur',scl('D4',NMIN),{fix:1,d:'Fa naturel et Si♭ (affiché La♯).'}),S('green')]],
+ ['Rythmes avancés','Notes pointées et syncopes.',[
+  P('Le rythme pointé','D4:1.5 E4:.5 F#4:1.5 G4:.5 A4:2 A4:2 F#4:1.5 E4:.5 D4:2 D4:4',{fix:1,d:'Long-court : beaucoup d\'archet, puis très peu.'}),
+  P('La syncope','D4 E4:2 F#4 F#4 G4:2 A4 A4:.5 F#4 D4:.5 E4:2 D4:4',{fix:1,d:'La note longue tombe entre les temps.'}),S('saints'),S('susanna')]],
+ ['Tonalités','Dièses et bémols.',[T('alter'),T('keysig'),
+  P('Gamme de Fa',scl('F4'),{fix:1,d:'Un bémol : Si♭, affiché La♯.'}),S('yankee'),S('auld')]],
+ ['Intervalles et justesse','Entendre et placer les notes justes.',[T('intervals'),
+  P('Les tierces','D4 F#4 E4 G4 F#4 A4 G4 B4 A4 C#5 B4 D5 A4:2',{fix:1,d:'Saute une note à chaque fois : écoute la justesse.'}),
+  P('Les quintes','G3 D4 D4 A4 A4 E5 A4 D4 G3:2',{fix:1,d:'Les cordes à vide sont accordées en quintes.'}),
+  P('Les octaves','G3 G4 D4 D5 A4 A5 G3:2',{fix:1,d:'La même note, une octave plus haut.'})]],
+ ['Mélodies lyriques','Faire chanter le violon.',[T('tempo'),S('douce'),S('canon')]],
+ ['Le répertoire','Les grands morceaux.',[S('minuet'),S('elise'),S('ent')]]
+]);
+
+/* ===== Saxophone (exercices en notes écrites : wr) ===== */
+const C_SAX=course('sax',[
+ ['Premiers sons','Souffler et jouer les premières notes.',[T('notes'),T('sax'),
+  P('Le Si','B4:4 B4:4 B4:2 B4:2 B4:4',{fix:1,wr:1,d:'Index gauche seulement. Souffle longtemps, avec le ventre.'}),
+  P('Si, La, Sol','B4:2 A4:2 G4:4 G4 A4 B4:2 B4 A4 G4:2',{fix:1,wr:1,d:'Les 3 doigts de la main gauche, l\'un après l\'autre.'}),
+  P('Petits pains chauds en Sol','B4 A4 G4:2 B4 A4 G4:2 G4:.5 G4:.5 G4:.5 G4:.5 A4:.5 A4:.5 A4:.5 A4:.5 B4 A4 G4:2',{fix:1,wr:1,d:'Ton premier morceau, avec Si, La et Sol.'})]],
+ ['La main gauche','Toutes les notes de la main gauche.',[
+  P('Le Do','B4 C5 B4 A4 G4:2 A4 B4 C5:2 B4:2 G4:4',{fix:1,wr:1,d:'Le Do se joue avec le majeur gauche seul.'}),
+  P('Au clair de la lune en Sol','G4 G4 G4 A4 B4:2 A4:2 G4 B4 A4 A4 G4:4',{fix:1,wr:1,d:'Un air connu avec Sol, La et Si.'}),
+  P('Do, Si, La, Sol','C5 B4 A4 G4 G4 A4 B4 C5 C5 B4 A4 B4 G4:4',{fix:1,wr:1,d:'Descendre et remonter sans couper le souffle.'})]],
+ ['La main droite','Descendre dans les notes du milieu.',[
+  P('Fa, Mi et Ré','G4 F4 E4:2 E4 F4 G4:2 G4 E4 F4 D4 E4:4',{fix:1,wr:1,d:'Main gauche fermée, puis les doigts de la main droite.'}),
+  P('Gamme de Do',scl('C4'),{fix:1,wr:1,d:'Le Do grave demande l\'auriculaire droit.'}),S('mary'),S('jacques')]],
+ ['Lire et compter','La portée et le rythme.',[T('staff'),T('rhythm'),S('row'),S('london'),S('petitjean')]],
+ ['Souffle et son','Tenir les notes et les lier.',[
+  P('Notes longues','G4:4 F4:4 E4:4 D4:4 C4:4',{fix:1,wr:1,d:'Le son doit rester stable du début à la fin.'}),
+  P('Notes liées','C4:2 D4:2 E4:2 F4:2 G4:4 F4:2 E4:2 D4:2 C4:4',{fix:1,wr:1,d:'Un seul souffle, seuls les doigts bougent.'}),S('joie'),S('oldmac')]],
+ ['Le grave','Les notes les plus basses.',[
+  P('Le Do grave','C4:2 D4:2 C4:2 E4:2 C4:4',{fix:1,wr:1,d:'Souffle plus large, mâchoire détendue.'}),
+  P('Le Mi bémol grave','D4 Eb4 D4 Eb4 F4:2 Eb4:2 D4:4',{fix:1,wr:1,d:'La petite clé de Mi♭ au petit doigt droit.'}),
+  P('Le Do dièse grave','C4 C#4 D4 C#4 C4:4',{fix:1,wr:1,d:'La clé de Do♯ au petit doigt gauche.'}),S('hot')]],
+ ['La clé d\'octave','Monter dans l\'aigu.',[
+  P('La clé d\'octave','D4:2 D5:2 E4:2 E5:2 F4:2 F5:2 G4:2 G5:2',{fix:1,wr:1,d:'Même doigté, plus le pouce gauche sur la clé d\'octave.'}),
+  P('Marie avait un mouton (aigu)','B4 A4 G4 A4 B4 B4 B4:2 A4 A4 A4:2 B4 D5 D5:2 B4 A4 G4 A4 B4 B4 B4 B4 A4 A4 B4 A4 G4:4',{fix:1,wr:1,d:'Le Ré aigu avec la clé d\'octave.'}),
+  P('Gamme de Sol','G4 A4 B4 C5 D5 E5 F#5 G5:2 G5 F#5 E5 D5 C5 B4 A4 G4:2',{fix:1,wr:1,d:'Le Fa♯ avec le majeur droit seul.'}),S('jingle')]],
+ ['Articulation et rythme','Coups de langue et rythmes.',[
+  P('Croches détachées','G4:.5 G4:.5 A4:.5 A4:.5 B4:.5 B4:.5 C5:.5 C5:.5 D5:.5 D5:.5 C5:.5 C5:.5 B4:.5 B4:.5 A4:.5 A4:.5 G4:2',{fix:1,wr:1,d:'Un petit coup de langue « tu » sur chaque note.'}),
+  P('Le rythme pointé','G4:1.5 A4:.5 B4:1.5 C5:.5 D5:2 D5:2 B4:1.5 A4:.5 G4:2 G4:4',{fix:1,wr:1,d:'Long-court, comme un pas qui sautille.'}),S('saints'),S('amazing'),S('birthday')]],
+ ['Les dièses','Fa♯, Do♯ et la gamme de Ré.',[T('alter'),
+  P('Le Fa dièse','E4 F#4 G4 F#4 E4:2 F#4:2 G4:4',{fix:1,wr:1,d:'Main gauche fermée, majeur droit seul.'}),
+  P('Gamme de Ré',scl('D4'),{fix:1,wr:1,d:'Deux dièses : Fa♯ et Do♯ (Do♯ = toutes les clés ouvertes).'}),S('susanna')]],
+ ['Les bémols','Si♭ et la gamme de Fa.',[T('keysig'),
+  P('Le Si bémol','A4 Bb4 A4 G4 F4:2 G4:2 A4 Bb4 C5 Bb4 A4:4',{fix:1,wr:1,d:'Index gauche plus la petite clé « bis » juste en dessous (affiché La♯).'}),
+  P('Gamme de Fa',scl('F4'),{fix:1,wr:1,d:'Un bémol : Si♭.'}),S('yankee'),S('auld')]],
+ ['Les gammes','Gammes longues et chromatique.',[T('scale'),
+  P('Gamme de Do sur 2 octaves',scl('C4',MAJ,2),{fix:1,wr:1,d:'Du Do grave au Do aigu : garde le même souffle.'}),
+  P('Gamme chromatique','C4 C#4 D4 D#4 E4 F4 F#4 G4 G#4 A4 A#4 B4 C5:2',{fix:1,wr:1,d:'Toutes les notes, une par une, avec les clés de côté.'})]],
+ ['Le mode mineur','Gammes mineures.',[T('minor'),
+  P('Gamme de La mineur',scl('A4',NMIN),{fix:1,wr:1,d:'Les mêmes notes que Do majeur, à partir de La.'}),
+  P('Gamme de Mi mineur',scl('E4',NMIN),{fix:1,wr:1,d:'Un dièse : Fa♯.'}),S('green')]],
+ ['Intervalles','Sauts et arpèges.',[T('intervals'),
+  P('Les tierces','C4 E4 D4 F4 E4 G4 F4 A4 G4 B4 A4 C5 B4 D5 C5:2',{fix:1,wr:1,d:'Une note sur deux : les doigts sautent proprement.'}),
+  P('Arpèges','C4 E4 G4 C5 G4 E4 C4:2 G4 B4 D5 G5 D5 B4 G4:2',{fix:1,wr:1,d:'Les accords de Do et de Sol, note par note.'}),S('canon')]],
+ ['Mélodies lyriques','Faire chanter le saxo.',[T('tempo'),S('douce'),S('elise')]],
+ ['Le répertoire','Les grands morceaux.',[S('minuet'),S('ent')]]
+]);
+/* ===== Cours de solfège : chaque exercice commence par une leçon ===== */
 const IV=[[2,'Seconde'],[4,'Tierce'],[5,'Quarte'],[7,'Quinte'],[9,'Sixte'],[12,'Octave']];
-const L_SOLF=[
- {u:0,t:'Notes sur les lignes',gen:'read',notes:['E4','G4','B4','D5','F5'],d:'Mi, Sol, Si, Ré, Fa : les 5 lignes de bas en haut.'},
- {u:0,t:'Notes dans les interlignes',gen:'read',notes:['F4','A4','C5','E5'],d:'Fa, La, Do, Mi : les 4 interlignes.'},
- {u:0,t:'Toute la clé de sol',gen:'read',notes:['C4','D4','E4','F4','G4','A4','B4','C5','D5','E5','F5','G5'],d:'Lignes, interlignes et petites lignes en plus.'},
- {u:1,t:'Clé de fa : les lignes',gen:'read',clef:'F',notes:['G2','B2','D3','F3','A3'],d:'Sol, Si, Ré, Fa, La.'},
- {u:1,t:'Clé de fa : les interlignes',gen:'read',clef:'F',notes:['A2','C3','E3','G3'],d:'La, Do, Mi, Sol.'},
- {u:1,t:'Toute la clé de fa',gen:'read',clef:'F',notes:['E2','F2','G2','A2','B2','C3','D3','E3','F3','G3','A3','B3','C4'],d:'Avec les petites lignes.'},
- {u:2,t:'Les figures de notes',gen:'sym',d:'Ronde, blanche, noire, croche : nom et durée.'},
- {u:2,t:'Compter les temps',gen:'beats',d:'Additionne les durées des notes.'},
- {u:3,t:'Plus aigu ou plus grave ?',gen:'hl',d:'Écoute deux notes et compare-les.'},
- {u:3,t:'Pareil ou différent ?',gen:'same',d:'Les deux notes sont-elles identiques ?'},
- {u:3,t:'Ça monte ou ça descend ?',gen:'contour',d:'Suis le dessin de 3 notes.'},
- {u:4,t:'Do, Ré ou Mi ?',gen:'noteid',set:['C4','D4','E4'],d:'Tu entends d\'abord le Do, puis la note mystère.'},
- {u:4,t:'De Do à Sol',gen:'noteid',set:['C4','D4','E4','F4','G4'],d:'5 notes possibles. Chante la gamme dans ta tête.'},
- {u:4,t:'Toute la gamme',gen:'noteid',set:['C4','D4','E4','F4','G4','A4','B4'],d:'Les 7 notes. Compte les marches depuis le Do.'},
- {u:5,t:'Seconde ou tierce ?',gen:'interval',iv:[2,4],d:'Une seconde = notes voisines (Do-Ré). Une tierce saute une note (Do-Mi).'},
- {u:5,t:'Quarte, quinte ou octave ?',gen:'interval',iv:[5,7,12],d:'L\'octave sonne « pareil en plus aigu », la quinte est très ouverte.'},
- {u:5,t:'Tous les intervalles',gen:'interval',iv:[2,4,5,7,9,12],d:'Astuce : associe chaque intervalle au début d\'une chanson que tu connais.'},
- {u:6,t:'Majeur ou mineur ?',gen:'chordq',d:'Majeur sonne joyeux, mineur sonne triste.'},
- {u:6,t:'Combien de notes ?',gen:'count',d:'Une, deux ou trois notes jouées en même temps ?'},
- {u:7,t:'Dictée de 3 notes',gen:'dict',len:3,pool:['C4','D4','E4','F4','G4'],d:'Écoute la mélodie et retrouve-la.'},
- {u:7,t:'Dictée de 4 notes',gen:'dict',len:4,pool:['C4','D4','E4','F4','G4','A4','B4','C5'],d:'Plus longue, sur toute la gamme.'}];
-const COURSE_SOLF={u:U_SOLF,l:L_SOLF,p:'sol'};
-
-const COURSE={solf:COURSE_SOLF,piano:{u:U_PIANO,l:L_PIANO,p:'les'},guitare:{u:U_GUI,l:L_GUI,p:'gui'},violon:{u:U_VIO,l:L_VIO,p:'vio'},saxo:{u:U_SAX,l:L_SAX,p:'sax'}};
+const Q_=(t,gen,sl,o={})=>({t,gen,sl,d:'Leçon puis quiz.',...o});
+const RCELLS1=[[1,1,1,1],[2,1,1],[1,1,2],[2,2],[4],[1,2,1]],RCELLS2=[[.5,.5,1,2],[1,.5,.5,2],[1.5,.5,2],[2,1.5,.5],[.5,.5,.5,.5,2],[1,1,.5,.5,1]];
+const C_SOLF=course('sol',[
+ ['La portée et la clé de sol','Lire les notes aiguës.',[T('notes'),
+  Q_('Notes sur les lignes','read',[{h:'Les 5 lignes',p:'En clé de sol, les notes posées sur les lignes sont, de bas en haut : Mi, Sol, Si, Ré, Fa. Une phrase pour retenir : « Mi Sol Si Ré Fa ».',v:{n:'E4 G4 B4 D5 F5'}},{h:'Comment lire',p:'Repère d\'abord le Sol : c\'est la ligne où s\'enroule la clé (2e ligne en partant du bas). Puis compte les lignes vers le haut ou vers le bas.',v:{n:'G4:2 B4:2 D5:2'}}],{notes:['E4','G4','B4','D5','F5']}),
+  Q_('Notes dans les interlignes','read',[{h:'Les 4 interlignes',p:'Entre les lignes, de bas en haut : Fa, La, Do, Mi. Une note dans un interligne est juste au-dessus de la ligne d\'en dessous.',v:{n:'F4 A4 C5 E5'}},{h:'Ligne, interligne, ligne…',p:'Les notes montent une par une en alternant ligne et interligne : Mi (ligne), Fa (interligne), Sol (ligne), La (interligne)…',v:{n:'E4 F4 G4 A4 B4 C5'}}],{notes:['F4','A4','C5','E5']}),
+  Q_('Toute la clé de sol','read',[{h:'Les petites lignes',p:'Sous la portée, sur une petite ligne : le Do du milieu. Juste au-dessus de la portée : le Sol, puis le La sur une petite ligne.',v:{n:'C4:2 D4:2 G5:2 A5:2'}},{h:'Méthode',p:'Pars d\'une note que tu connais par cœur (Sol, ou le Do du milieu) et compte les marches.'}],{notes:['C4','D4','E4','F4','G4','A4','B4','C5','D5','E5','F5','G5']})]],
+ ['La clé de fa','Lire les notes graves.',[T('bass'),
+  Q_('Clé de fa : les lignes','read',[{h:'Les 5 lignes',p:'En clé de fa, de bas en haut : Sol, Si, Ré, Fa, La. Les deux points de la clé encadrent la ligne du Fa (4e ligne).',v:{n:'G2 B2 D3 F3 A3',c:'F'}}],{clef:'F',notes:['G2','B2','D3','F3','A3']}),
+  Q_('Clé de fa : les interlignes','read',[{h:'Les 4 interlignes',p:'Entre les lignes, de bas en haut : La, Do, Mi, Sol.',v:{n:'A2 C3 E3 G3',c:'F'}}],{clef:'F',notes:['A2','C3','E3','G3']}),
+  Q_('Toute la clé de fa','read',[{h:'Les petites lignes',p:'Le Do du milieu est sur la petite ligne au-dessus de la portée. Sous la portée : Fa, puis Mi sur une petite ligne.',v:{n:'C4:2 F2:2 E2:2',c:'F'}}],{clef:'F',notes:['E2','F2','G2','A2','B2','C3','D3','E3','F3','G3','A3','B3','C4']})]],
+ ['Les durées','Figures de notes et temps.',[T('rhythm'),
+  Q_('Les figures de notes','sym',[{h:'Reconnaître une figure',p:'Ronde : tête vide, sans hampe (4 temps). Blanche : tête vide avec hampe (2 temps). Noire : tête pleine avec hampe (1 temps). Croche : noire avec un crochet (½ temps).',v:{n:'B4:4 B4:2 B4 B4:.5'}},{h:'Le point',p:'Un point à droite de la tête ajoute la moitié : la blanche pointée dure 3 temps.',v:{n:'B4:3'}}]),
+  Q_('Compter les temps','beats',[{h:'Additionner',p:'Pour connaître la durée d\'un groupe de notes, additionne : ronde 4, blanche pointée 3, blanche 2, noire 1, croche ½.',v:{n:'B4:2 B4 B4'}},{h:'Exemple',p:'Une blanche + une noire + deux croches = 2 + 1 + ½ + ½ = 4 temps, une mesure entière en 4/4.',v:{n:'B4:2 B4 B4:.5 B4:.5'}}])]],
+ ['Le rythme à l\'oreille','Reconnaître un rythme entendu.',[
+  Q_('Rythmes simples','rhythmear',[{h:'Écouter la durée',p:'Écoute combien de temps chaque note dure. Les notes longues (blanches) sonnent deux fois plus longtemps que les noires.',ex:[{l:'4 noires',n:'C5 C5 C5 C5'},{l:'Blanche + 2 noires',n:'C5:2 C5 C5'},{l:'2 noires + blanche',n:'C5 C5 C5:2'},{l:'2 blanches',n:'C5:2 C5:2'}]}],{cells:RCELLS1}),
+  Q_('Rythmes avec croches','rhythmear',[{h:'Les croches',p:'Deux croches tiennent dans un temps : elles sonnent deux fois plus vite que les noires. La noire pointée suivie d\'une croche sautille.',ex:[{l:'2 croches + noire + blanche',n:'C5:.5 C5:.5 C5 C5:2'},{l:'Noire pointée + croche + blanche',n:'C5:1.5 C5:.5 C5:2'},{l:'4 croches + blanche',n:'C5:.5 C5:.5 C5:.5 C5:.5 C5:2'}]}],{cells:RCELLS2})]],
+ ['Grave et aigu','Comparer deux sons.',[
+  Q_('Plus aigu ou plus grave ?','hl',[{h:'La hauteur',p:'Un son aigu est haut, comme un sifflet. Un son grave est bas, comme une grosse voix. Sur un piano, l\'aigu est à droite.',ex:[{l:'Son grave',n:'C3:2'},{l:'Son aigu',n:'C6:2'},{l:'La 2e est plus aiguë',n:'C4 G4'},{l:'La 2e est plus grave',n:'G4 C4'}]}]),
+  Q_('Pareil ou différent ?','same',[{h:'Écouter finement',p:'Deux notes très proches peuvent sembler pareilles. Écoute bien la deuxième : est-elle exactement au même endroit ?',ex:[{l:'Pareil',n:'A4 A4'},{l:'Différent (très proche)',n:'A4 A#4'},{l:'Différent',n:'A4 B4'}]}]),
+  Q_('Ça monte ou ça descend ?','contour',[{h:'Le dessin d\'une mélodie',p:'Une mélodie dessine une ligne : elle monte, descend, ou les deux. Imagine ta main qui suit les notes.',ex:[{l:'Ça monte',n:'C4 E4 G4'},{l:'Ça descend',n:'G4 E4 C4'},{l:'Monte puis descend',n:'C4 G4 D4'},{l:'Descend puis monte',n:'G4 C4 E4'}]}])]],
+ ['Les altérations','Dièses, bémols et armure.',[T('alter'),T('keysig')]],
+ ['Reconnaître les notes','Trouver une note à partir du Do.',[
+  Q_('Do, Ré ou Mi ?','noteid',[{h:'Partir du Do',p:'L\'appli joue d\'abord un Do, puis la note mystère. Compare-la au Do : est-elle juste à côté (Ré) ou un peu plus loin (Mi) ?',ex:[{l:'Do',n:'C4:2'},{l:'Do puis Ré',n:'C4 D4:2'},{l:'Do puis Mi',n:'C4 E4:2'},{l:'Do, Ré, Mi',n:'C4 D4 E4:2'}]}],{set:['C4','D4','E4']}),
+  Q_('De Do à Sol','noteid',[{h:'5 notes',p:'Chante dans ta tête Do-Ré-Mi-Fa-Sol en partant du Do joué, et arrête-toi quand tu retrouves la note mystère.',ex:[{l:'Do Ré Mi Fa Sol',n:'C4 D4 E4 F4 G4:2'},{l:'Do puis Fa',n:'C4 F4:2'},{l:'Do puis Sol',n:'C4 G4:2'}]}],{set:['C4','D4','E4','F4','G4']}),
+  Q_('Toute la gamme','noteid',[{h:'7 notes',p:'Même méthode sur toute la gamme. Le Si est tout près du Do aigu : il donne envie de monter.',ex:[{l:'La gamme de Do',n:'C4 D4 E4 F4 G4 A4 B4 C5:2'},{l:'Do puis La',n:'C4 A4:2'},{l:'Do puis Si',n:'C4 B4:2'}]}],{set:['C4','D4','E4','F4','G4','A4','B4']})]],
+ ['Les intervalles','Mesurer l\'écart entre deux notes.',[T('intervals'),
+  Q_('Seconde ou tierce ?','interval',[{h:'Seconde et tierce',p:'La seconde relie deux notes voisines (Do-Ré) : ça sonne comme un pas. La tierce saute une note (Do-Mi) : un petit saut doux.',ex:[{l:'Seconde',n:'C4 D4:2'},{l:'Tierce',n:'C4 E4:2'},{l:'Seconde (Frère Jacques)',n:'C4 D4 E4 C4'}]}],{iv:[2,4]}),
+  Q_('Quarte, quinte ou octave ?','interval',[{h:'Les grands sauts',p:'La quarte sonne comme un appel (Amazing Grace). La quinte est très ouverte (Ah ! vous dirai-je). L\'octave, c\'est la même note plus haut.',ex:[{l:'Quarte',n:'C4 F4:2'},{l:'Quinte',n:'C4 G4:2'},{l:'Octave',n:'C4 C5:2'}]}],{iv:[5,7,12]}),
+  Q_('Tous les intervalles','interval',[{h:'Récapitulatif',p:'Écoute chacun plusieurs fois avant le quiz. La sixte est un grand saut chantant, entre la quinte et l\'octave.',ex:[{l:'Seconde',n:'C4 D4:2'},{l:'Tierce',n:'C4 E4:2'},{l:'Quarte',n:'C4 F4:2'},{l:'Quinte',n:'C4 G4:2'},{l:'Sixte',n:'C4 A4:2'},{l:'Octave',n:'C4 C5:2'}]}],{iv:[2,4,5,7,9,12]})]],
+ ['Gammes et modes','Majeur et mineur.',[T('scale'),T('minor'),
+  Q_('Gamme majeure ou mineure ?','scaleq',[{h:'Deux couleurs',p:'La gamme majeure sonne lumineuse. La mineure sonne plus sombre, surtout à la 3e note, plus basse d\'un demi-ton.',ex:[{l:'Do majeur',n:'C4 D4 E4 F4 G4 A4 B4 C5:2'},{l:'Do mineur',n:'C4 D4 Eb4 F4 G4 Ab4 Bb4 C5:2'}]}])]],
+ ['Les accords','Entendre les accords.',[T('chords'),
+  Q_('Majeur ou mineur ?','chordq',[{h:'La couleur d\'un accord',p:'Un accord majeur sonne joyeux, un accord mineur triste. Seule la note du milieu change, d\'un demi-ton.',ex:[{l:'Do majeur',n:'C4 E4 G4 C4+E4+G4:2'},{l:'Do mineur',n:'C4 Eb4 G4 C4+Eb4+G4:2'},{l:'La mineur',n:'A3 C4 E4 A3+C4+E4:2'}]}]),
+  Q_('Combien de notes ?','count',[{h:'Compter les sons',p:'Quand plusieurs notes sonnent ensemble, l\'oreille entend un son plus épais. Essaie de distinguer chaque note.',ex:[{l:'1 note',n:'C4:2'},{l:'2 notes',n:'C4+G4:2'},{l:'3 notes',n:'C4+E4+G4:2'}]}])]],
+ ['Tempo et expression','Vitesse et caractère.',[T('tempo'),
+  Q_('Plus rapide ou plus lent ?','speed',[{h:'Le tempo à l\'oreille',p:'La même mélodie peut être jouée vite ou lentement. Compare la vitesse de la 2e version à la 1re.',ex:[{l:'Lent',n:'C4:2 E4:2 G4:2 E4:2 C4:4'},{l:'Rapide',n:'C4:.5 E4:.5 G4:.5 E4:.5 C4'}]}])]],
+ ['Dictée musicale','Retrouver une mélodie entendue.',[
+  Q_('Dictée de 3 notes','dict',[{h:'La méthode',p:'1. Repère le dessin (monte, descend). 2. Repère la première note. 3. Compte les pas entre les notes.',ex:[{l:'Do Ré Mi',n:'C4 D4 E4'},{l:'Mi Ré Do',n:'E4 D4 C4'},{l:'Do Mi Sol',n:'C4 E4 G4'}]}],{len:3,pool:['C4','D4','E4','F4','G4']}),
+  Q_('Dictée de 4 notes','dict',[{h:'Plus long',p:'Même méthode, sur toute la gamme. Écoute plusieurs fois avant de répondre.',ex:[{l:'Do Ré Mi Fa',n:'C4 D4 E4 F4'},{l:'Sol La Si Do',n:'G4 A4 B4 C5'}]}],{len:4,pool:['C4','D4','E4','F4','G4','A4','B4','C5']}),
+  Q_('Dictée de 5 notes','dict',[{h:'Le grand défi',p:'5 notes : concentre-toi sur les sauts. Un grand saut est souvent une tierce ou une quinte.',ex:[{l:'Do Mi Ré Fa Mi',n:'C4 E4 D4 F4 E4'}]}],{len:5,pool:['C4','D4','E4','F4','G4','A4','B4','C5']})]]
+]);
+const COURSE={solf:C_SOLF,piano:C_PIANO,guitare:C_GUI,violon:C_VIO,saxo:C_SAX};
 const LES=[];
-for(const k in COURSE){const C=COURSE[k];C.l=C.l.map((l,i)=>{const r=l.ref&&SONGS.find(s=>s.id===l.ref);const o={...l,inst:k,id:C.p+(i+1),les:1,n:i+1,c:C.u[l.u].t,hands:l.hands||'right',l:l.u<2?1:l.u<4?2:3,...(r?{s:r.s,lh:r.lh}:{})};o.g=LES.length;LES.push(o);return o})}
+for(const k in COURSE){const C=COURSE[k];C.l=C.l.map((l,i)=>{const r=l.ref&&SG(l.ref);const o={...l,inst:k,id:C.p+(i+1),les:1,n:i+1,c:C.u[l.u].t,hands:l.hands||'right',l:l.u<4?1:l.u<10?2:3,...(r?{s:r.s,lh:r.lh}:{})};o.g=LES.length;LES.push(o);return o})}
+
 
 const LVN=['Importé','Très facile','Facile','Moyen'];
 let IMP=(()=>{try{return JSON.parse(localStorage.getItem('solo-imp'))||[]}catch(e){return[]}})();
@@ -533,7 +695,7 @@ const ALL=()=>SONGS.concat(IMP,LES);const lesIdx=g=>SONGS.length+IMP.length+g;
 const title=s=>s.t+(s.ex?' (extrait)':'');
 const INST={
  piano:{n:'Piano',lo:36,hi:84,tips:['Garde les doigts arrondis, comme si tu tenais une balle.','Repère les groupes de 2 touches noires : le Do est toujours juste à gauche.','Travaille chaque main seule avant de les assembler.','Joue lentement d\'abord : la vitesse vient toute seule.']},
- guitare:{n:'Guitare',lo:52,hi:76,str:[64,59,55,50,45,40],sn:['Mi aigu','Si','Sol','Ré','La','Mi grave'],tips:['Appuie juste derrière la frette, pas au milieu de la case.','Garde le pouce derrière le manche.','Si ça frise, appuie un peu plus fort ou rapproche-toi de la frette.']},
+ guitare:{n:'Guitare',lo:40,hi:76,str:[64,59,55,50,45,40],sn:['Mi aigu','Si','Sol','Ré','La','Mi grave'],tips:['Appuie juste derrière la frette, pas au milieu de la case.','Garde le pouce derrière le manche.','Si ça frise, appuie un peu plus fort ou rapproche-toi de la frette.']},
  violon:{n:'Violon',lo:55,hi:83,str:[76,69,62,55],sn:['Mi','La','Ré','Sol'],tips:['Garde l\'archet droit, parallèle au chevalet.','Pose le bout des doigts, bien arrondis.','Écoute chaque note : au violon, la justesse se règle à l\'oreille.']},
  saxo:{n:'Saxo',lo:51,hi:76,tips:['Souffle de façon régulière, avec le ventre.','Bouche bien les trous avec le plat des doigts.','Avec la clé d\'octave, ne change pas ta façon de souffler.']}
 };
@@ -576,7 +738,7 @@ const CROWN='<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H
 const BOOK='<svg viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z" fill="#fff"/><path d="M12 6v14" stroke="#000" stroke-width="1.5" opacity=".25"/></svg>';
 const EAR='<svg viewBox="0 0 24 24"><path d="M7 10a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-5 1" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M10 10a2 2 0 014 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const EYE='<svg viewBox="0 0 24 24"><path d="M3 6h18M3 10h18M3 14h18M3 18h18" stroke="#fff" stroke-width="1.6" opacity=".7"/><ellipse cx="11" cy="14" rx="3.3" ry="2.5" fill="#fff" transform="rotate(-20 11 14)"/><path d="M14 13V3" stroke="#fff" stroke-width="2"/></svg>';
-const EARS={hl:1,same:1,contour:1,noteid:1,interval:1,chordq:1,count:1,dict:1};
+const EARS={hl:1,same:1,contour:1,noteid:1,interval:1,chordq:1,count:1,dict:1,rhythmear:1,scaleq:1,speed:1};
 const NOTE='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#fff"/><circle cx="17.5" cy="16" r="3" fill="#fff"/></svg>';
 function lesStars(l){const b=store.get('solo-best')||{};let m=-1;for(const k in b)if(k.startsWith(l.inst+'-'+l.id+'-'))m=Math.max(m,b[k]);return m<0?-1:starsOf(m)}
 const unlocked=(L,i)=>i===0||lesStars(L[i-1])>=2;
@@ -584,16 +746,16 @@ function pathView(key=inst,el='path'){const C=COURSE[key],L=C.l,sf=key==='solf';
  const done=L.filter(l=>lesStars(l)>=2).length;
  let h=`${sf?'':`<div class="insts" style="margin-top:16px">${Object.entries(INST).map(([k,v])=>`<button data-i="${k}" aria-pressed="${k===inst}">${ICON[k]}${v.n}</button>`).join('')}</div>`}<div class="pathtop"><b>${sf?'Solfège':INST[inst].n} : ${done} leçon${done>1?'s':''} validée${done>1?'s':''} sur ${L.length}</b><span class="small">Valide une leçon avec 2 étoiles pour débloquer la suivante.</span></div>`;
  C.u.forEach((u,ui)=>{const ls=L.filter(l=>l.u===ui),dn=ls.filter(l=>lesStars(l)>=2).length;
-  h+=`<div class="unit" style="--uc:${u.c};--uc2:${u.c2}"><div class="uh"><span class="uk">Unité ${ui+1} · ${dn}/${ls.length}</span><b>${u.t}</b><span>${u.d}</span><div class="up"><i style="width:${dn/ls.length*100}%"></i></div></div><div class="nodes">`;
+  const far=ui>L[cur].u+1;
+  h+=`<div class="unit${far?' far':''}" style="--uc:${u.c};--uc2:${u.c2}"><div class="uh"><span class="uk">Unité ${ui+1} · ${dn}/${ls.length} leçons${far?' · verrouillée':''}</span><b>${u.t}</b><span>${u.d}</span><div class="up"><i style="width:${dn/ls.length*100}%"></i></div></div>`;
+  if(far)return;h+='<div class="nodes">';
   ls.forEach((l,j)=>{const i=l.n-1,open=unlocked(L,i),st=lesStars(l),off=[0,1,2,1,0,-1,-2,-1][j%8]*36,c=i===cur;
    h+=`<div class="node" style="transform:translateX(${off}px)">${c?'<span class="here">'+(st<0?'Commencer':'À valider')+'</span>':''}<button class="nb${open?'':' lock'}${c?' cur':''}" ${open?`data-s="${lesIdx(l.g)}"`:'disabled'} aria-label="Leçon ${l.n} : ${l.t}${open?'':', verrouillée'}">${!open?LOCK:st>=3?CROWN:l.th?BOOK:EARS[l.gen]?EAR:l.gen?EYE:l.ref?NOTE:l.n}</button><span class="nl">${l.t}</span>${open?`<span class="stars sm">${[1,2,3].map(n=>STAR(st>=n)).join('')}</span>`:''}</div>`});
   h+='</div></div>'});
  $(el).innerHTML=h}
 
 /* construction du morceau */
-function fitShift(ms,I){const mn=Math.min(...ms),mx=Math.max(...ms);let b=null;
- for(let k=-3;k<=3;k++){const s=k*12;if(mn+s>=I.lo&&mx+s<=I.hi&&(b===null||Math.abs(s)<Math.abs(b)))b=s}
- return b===null?Math.ceil((I.lo-mn)/12)*12:b}
+function fitShift(ms,I){let b=0,bs=1e9;for(let k=-3;k<=3;k++){const s=k*12,out=ms.filter(m=>m+s<I.lo||m+s>I.hi).length,sc=out*100+Math.abs(k);if(sc<bs){bs=sc;b=s}}return b}
 function build(){const s=ALL()[song],I=INST[inst];let ev=[],tot=0;
  const add=(str,h,fs)=>{let t=0,k=0;const F=fs?fs.split(/\s+/).map(Number):null;parse(str).forEach(n=>{n.ms.forEach(m=>ev.push({t,m,d:n.d,h,f:F&&n.ms.length===1?F[k]:0}));if(n.ms.length===1)k++;t+=n.d});tot=Math.max(tot,t)};
  const want=h=>isPiano()?(hands==='both'||(hands==='right')===(h==='R')):h==='R';
@@ -603,6 +765,10 @@ function build(){const s=ALL()[song],I=INST[inst];let ev=[],tot=0;
  const FULL={piano:[36,84],guitare:[40,79],violon:[55,88],saxo:[51,76]}[inst],lo=s.fix?FULL[0]:I.lo,hi=s.fix?FULL[1]:I.hi;
  if(!isPiano()){if(!s.poly){const top={};ev.forEach(e=>{if(!top[e.t]||e.m>top[e.t].m)top[e.t]=e});ev=Object.values(top)}if(!s.fix){const sh=fitShift(ev.map(e=>e.m),I);ev.forEach(e=>e.m+=sh)}}
  ev.forEach(e=>{while(e.m<lo)e.m+=12;while(e.m>hi)e.m-=12});
+ if(isPiano()&&s.les){const RP=[{60:1,62:2,64:3,65:4,67:5},{67:1,69:2,71:3,72:4,74:5}],LP=[{48:5,50:4,52:3,53:2,55:1},{43:5,45:4,47:3,48:2,50:1}];
+  const r=ev.filter(e=>e.h==='R'),l=ev.filter(e=>e.h==='L');
+  if(!s.rf&&r.length){const M=RP.find(M=>r.every(e=>M[e.m]));if(M)r.forEach(e=>e.f=M[e.m])}
+  if(!s.lf&&l.length){const M=LP.find(M=>l.every(e=>M[e.m]));if(M)l.forEach(e=>e.f=M[e.m])}}
  ev.sort((a,b)=>a.t-b.t||a.m-b.m);const st=[];
  ev.forEach(e=>{const l=st[st.length-1];if(l&&Math.abs(l.t-e.t)<1e-6){if(!l.n.some(x=>x.m===e.m))l.n.push(e)}else st.push({t:e.t,n:[e]})});
  st.forEach((x,i)=>x.d=(st[i+1]?st[i+1].t:tot)-x.t);total=tot;return st}
@@ -632,9 +798,9 @@ function home(){const p=prog();
  const last=store.get('solo-last'),li=last?ALL().findIndex(s=>s.id===last.id):-1;
  if(li>=0){$('cont').hidden=false;$('cont').dataset.s=li;$('contT').textContent=title(ALL()[li]);$('contS').textContent=INST[last.inst]?.n||''}else $('cont').hidden=true;
  $('tabs').innerHTML=Object.entries(INST).map(([k,v])=>`<button data-i="${k}" aria-pressed="${k===inst}">${ICON[k]}${v.n}</button>`).join('');
- let rec=SONGS.findIndex(s=>songStars(s)<2);
+ let rec=SONGS.findIndex(s=>s.l===1&&songStars(s)<2);
  const row=(s,i)=>{const st=songStars(s);return`<li class="l${s.imp?0:s.l}"><button class="song" data-s="${i}"><span class="badge">${i+1}</span><span><b>${title(s)}${i===rec?'<span class="tagn">Suivant</span>':''}</b><span class="meta">${s.c} · ${LVN[s.imp?0:s.l]}</span></span><span class="stars" aria-label="${Math.max(0,st)} étoiles sur 3">${[1,2,3].map(n=>STAR(st>=n)).join('')}</span></button>${s.imp?`<button class="del" data-del="${i-SONGS.length}" aria-label="Supprimer ${s.t}">×</button>`:''}</li>`};
- $('pl').innerHTML=SONGS.map(row).join('');pathView();pathView('solf','solfpath');
+ $('pl').innerHTML=[1,2,3].map(v=>`<li class="lvh">${LVN[v]}</li>`+SONGS.map((s,i)=>s.l===v?row(s,i):'').join('')).join('');pathView();pathView('solf','solfpath');
  document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));$('tabPath').hidden=tab!=='path';$('tabSolf').hidden=tab!=='solf';$('tabSongs').hidden=tab!=='songs';$('pl2').innerHTML=IMP.map((s,j)=>row(s,SONGS.length+j)).join('')}
 function setup(){const s=ALL()[song];if(s.les){hands=s.hands;inst=s.inst}else hands=uHands;
  $('st').textContent=title(s);$('ss').textContent=s.les?`${INST[s.inst].n} · Unité ${s.u+1} · Leçon ${s.n}${s.inst==='piano'?' · '+HANDS[s.hands]:''}`:`${s.c} · ${INST[inst].n}`;
@@ -895,6 +1061,10 @@ const GEN={
  interval:it=>{const s=rnd(it.iv),a=ri(55,65),L=IV.filter(x=>it.iv.includes(x[0]));return{p:'Quel est cet intervalle ?',au:[{m:a,t:0,d:.8},{m:a+s,t:1,d:.9}],a:L.find(x=>x[0]===s)[1],o:L.map(x=>x[1])}},
  chordq:()=>{const r=ri(55,64),mi=Math.random()<.5,t=r+(mi?3:4);return{p:'Cet accord est-il majeur ou mineur ?',au:[{m:r,t:0,d:.45},{m:t,t:.45,d:.45},{m:r+7,t:.9,d:.45},{m:r,t:1.6,d:1.4},{m:t,t:1.6,d:1.4},{m:r+7,t:1.6,d:1.4}],a:mi?'Mineur (triste)':'Majeur (joyeux)',o:['Majeur (joyeux)','Mineur (triste)'],one:1}},
  count:()=>{const r=ri(52,62),k=ri(1,3),ns=shuf([r,r+4,r+7,r+12]).slice(0,k);return{p:'Combien de notes jouées ensemble ?',au:ns.map(m=>({m,t:0,d:1.5})),a:k+(k>1?' notes':' note'),o:['1 note','2 notes','3 notes'],one:1}},
+ rhythmear:it=>{const pats=it.cells,c=rnd(pats),key=p=>p.join(','),o=new Set([key(c)]);for(const p of shuf(pats))if(o.size<3)o.add(key(p));const ov={};[...o].forEach(k=>ov[k]=staffSvg(k.split(',').map(Number).map(d=>({ms:[71],d}))));
+  let t=0;const au=c.map(d=>{const n={m:72,t,d:d*.55*.85};t+=d*.55;return n});return{p:'Quel rythme entends-tu ?',au,a:key(c),o:shuf([...o]),ov,one:1}},
+ scaleq:()=>{const r=ri(57,64),mi=Math.random()<.5,st=mi?[2,1,2,2,1,2,2]:[2,2,1,2,2,2,1];let m=r;const ns=[r];st.forEach(x=>{m+=x;ns.push(m)});return{p:'Cette gamme est-elle majeure ou mineure ?',au:ns.map((n,j)=>({m:n,t:j*.38,d:.34})),a:mi?'Mineure (sombre)':'Majeure (lumineuse)',o:['Majeure (lumineuse)','Mineure (sombre)'],one:1}},
+ speed:()=>{const base=[60,64,67,64,60],a=rnd([.35,.5,.65]),f=Math.random()<.5,b=f?a*.6:a*1.6;const au=[];let t=0;base.forEach(m=>{au.push({m,t,d:a*.9});t+=a});t+=.8;base.forEach(m=>{au.push({m,t,d:b*.9});t+=b});return{p:'La 2e version est-elle plus rapide ou plus lente ?',au,a:f?'Plus rapide':'Plus lente',o:['Plus lente','Plus rapide'],one:1}},
  dict:it=>{const P=it.pool.map(toM);let i=ri(0,P.length-1);const seq=[P[i]];let g=0;
   while(seq.length<it.len&&g++<99){i=Math.max(0,Math.min(P.length-1,i+rnd([-2,-1,1,1,2])));if(P[i]!==seq[seq.length-1])seq.push(P[i])}
   const txt=s=>s.map(nm).join(' – '),a=txt(seq),o=new Set([a]);g=0;while(o.size<4&&g++<99){const v=[...seq];v[ri(0,v.length-1)]=rnd(P);o.add(txt(v))}
@@ -907,15 +1077,15 @@ function openQuiz(it){go('quiz');Q={it,i:0,ok:0,sl:it.sl?0:-1,lock:false};
 function qPlay(){const q=Q.list[Q.i];if(q&&q.au){ac();q.au.forEach(n=>play(n.m,n.d,n.t+.05,'piano'))}}
 function qRender(){const it=Q.it,body=$('qbody');$('qfoot').hidden=true;scrollTo(0,0);
  if(Q.sl>=0){const s=it.sl[Q.sl];$('qbar').style.width='0%';
-  body.innerHTML=`<div class="slide"><span class="small">Fiche ${Q.sl+1} sur ${it.sl.length}</span><h2>${s.h}</h2>${s.v?`<div class="qvis">${staffSvg(toList(s.v.n),s.v.c)}</div>`:''}<p>${s.p}</p></div><div class="dots">${it.sl.map((_,k)=>`<i class="${k===Q.sl?'on':''}"></i>`).join('')}</div><button class="btn primary big2" id="qslide">${Q.sl<it.sl.length-1?'Suivant':'Passer au quiz'}</button>`;
+  body.innerHTML=`<div class="slide"><span class="small">Fiche ${Q.sl+1} sur ${it.sl.length}</span><h2>${s.h}</h2>${s.v?`<div class="qvis">${staffSvg(toList(s.v.n),s.v.c)}</div>`:''}<p>${s.p}</p>${s.ex?`<div class="exs">${s.ex.map((e,k)=>`<button class="exb" data-ex="${k}"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>${e.l}</button>`).join('')}</div><p class="small">Écoute chaque exemple autant de fois que tu veux.</p>`:''}</div><div class="dots">${it.sl.map((_,k)=>`<i class="${k===Q.sl?'on':''}"></i>`).join('')}</div><button class="btn primary big2" id="qslide">${Q.sl<it.sl.length-1?'Suivant':'Passer au quiz'}</button>`;
   if(s.v){ac();toList(s.v.n).forEach((e,k)=>e.ms.forEach(m=>play(m,Math.min(e.d,1)*.6,k*.45+.1,'piano')))}return}
  const q=Q.list[Q.i];$('qbar').style.width=(Q.i/Q.list.length*100)+'%';$('qscore').textContent=Q.ok+' / '+Q.list.length;Q.lock=false;
- body.innerHTML=`<p class="qp">${q.p}</p>${q.vis?`<div class="qvis">${q.vis}</div>`:''}${q.au?`<div class="qvis"><button class="playb" id="qplay" aria-label="Réécouter"><svg width="46" height="46" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8a5 5 0 010 8M18.5 5.5a8.5 8.5 0 010 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><span class="small">Touche pour réécouter</span></div>`:''}<div class="qopts${q.one||q.o.some(x=>x.length>14)?' one':''}">${q.o.map((x,k)=>`<button class="qo" data-qo="${k}">${x}</button>`).join('')}</div>`;
+ body.innerHTML=`<p class="qp">${q.p}</p>${q.vis?`<div class="qvis">${q.vis}</div>`:''}${q.au?`<div class="qvis"><button class="playb" id="qplay" aria-label="Réécouter"><svg width="46" height="46" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8a5 5 0 010 8M18.5 5.5a8.5 8.5 0 010 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><span class="small">Touche pour réécouter</span></div>`:''}<div class="qopts${q.one||q.o.some(x=>x.length>14)?' one':''}">${q.o.map((x,k)=>`<button class="qo${q.ov?' qov':''}" data-qo="${k}" aria-label="Réponse ${k+1}">${q.ov?q.ov[x]:x}</button>`).join('')}</div>`;
  if(q.au)setTimeout(qPlay,250)}
 function qSlide(){Q.sl++;if(Q.sl>=Q.it.sl.length)Q.sl=-1;qRender()}
 function qAnswer(k){if(Q.lock)return;Q.lock=true;const q=Q.list[Q.i],ok=q.o[k]===q.a;if(ok)Q.ok++;
  document.querySelectorAll('.qo').forEach((b,j)=>{if(q.o[j]===q.a)b.classList.add('ok');else if(j===k)b.classList.add('no')});
- const f=$('qfoot');f.className='qfoot '+(ok?'ok':'no');f.hidden=false;$('qfm').textContent=ok?rnd(['Bravo !','Exact !','Parfait !','Bien vu !','Oui !']):'Pas tout à fait';$('qfs').textContent=ok?'':'La bonne réponse : '+q.a;
+ const f=$('qfoot');f.className='qfoot '+(ok?'ok':'no');f.hidden=false;$('qfm').textContent=ok?rnd(['Bravo !','Exact !','Parfait !','Bien vu !','Oui !']):'Pas tout à fait';$('qfs').textContent=ok?'':q.ov?'La bonne réponse est en vert.':'La bonne réponse : '+q.a;
  $('qscore').textContent=Q.ok+' / '+Q.list.length;if(!ok&&q.au)setTimeout(qPlay,300)}
 function qNext(){Q.i++;if(Q.i>=Q.list.length)qFinish();else qRender()}
 function qFinish(){$('qfoot').hidden=true;$('qbar').style.width='100%';const it=Q.it,n=Q.list.length,pct=Math.round(Q.ok/n*100),stars=starsOf(pct);
@@ -926,13 +1096,15 @@ function qFinish(){$('qfoot').hidden=true;$('qbar').style.width='100%';const it=
   <p class="prof"><strong>Ton prof :</strong> ${stars>=2?(nx?'C\'est validé, la suite est débloquée. ':'Tu as terminé ce parcours. '):'Il faut 80 % de bonnes réponses pour valider. '}${it.th?'Les fiches reviennent à chaque essai : relis-les si besoin.':EARS[it.gen]?'L\'oreille se muscle avec la répétition : quelques minutes chaque jour valent mieux qu\'une heure une fois.':'La lecture devient rapide avec la pratique : refais-le jusqu\'à 3 étoiles.'}</p>
   <div class="rbtns">${stars>=2&&nx?`<button class="btn blue" data-s="${lesIdx(nx.g)}">Leçon suivante</button>`:''}<button class="btn primary" id="qre">Recommencer</button><button class="btn" data-go="home">Retour à l'accueil</button></div></div>`}
 
+function playEx(str){ac();let t=.05;toList(str).forEach(e=>{e.ms.forEach(m=>play(m,e.d*.5*.9,t,'piano'));t+=e.d*.5})}
+
 /* évènements */
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.i){inst=t.dataset.i;save();home()}
  else if(t.dataset.del!=null){IMP.splice(+t.dataset.del,1);saveImp();home()}
  else if(t.dataset.s){song=+t.dataset.s;if(t.id==='cont'){const l=store.get('solo-last');if(l&&INST[l.inst]){inst=l.inst;save()}}const it=ALL()[song];if(it.q||it.gen)openQuiz(it);else go('setup')}
- else if(t.dataset.qo!=null)qAnswer(+t.dataset.qo);else if(t.id==='qnext')qNext();else if(t.id==='qplay')qPlay();else if(t.id==='qslide')qSlide();else if(t.id==='qre')openQuiz(Q.it)
+ else if(t.dataset.qo!=null)qAnswer(+t.dataset.qo);else if(t.id==='qnext')qNext();else if(t.id==='qplay')qPlay();else if(t.id==='qslide')qSlide();else if(t.id==='qre')openQuiz(Q.it);else if(t.dataset.ex!=null)playEx(Q.it.sl[Q.sl].ex[+t.dataset.ex].n)
  else if(t.dataset.h){uHands=hands=t.dataset.h;save();setup()}
  else if(t.dataset.tab){tab=t.dataset.tab;save();home()}
  else if(t.dataset.d){disp=t.dataset.d;save();setup()}
