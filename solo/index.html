@@ -96,7 +96,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <div class="seg" id="disp" role="group" aria-label="Affichage">
       <button class="opt" data-d="staff"><b>Partition</b><small>Les notes sur la portée, pour apprendre à lire.</small></button>
       <button class="opt" data-d="fing"><b>Doigté</b><small id="fdesc">Où poser les doigts sur ton instrument.</small></button>
-      <button class="opt" data-d="both"><b>Les deux</b><small>La partition, avec le doigté en dessous.</small></button>
+      <button class="opt" data-d="both"><b>Les deux</b><small id="bdesc">La partition, avec le doigté en dessous.</small></button>
     </div>
   </div>
   <div class="sheet" id="handsSec">
@@ -152,6 +152,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <section class="panel" id="pStaff"><h2>Partition</h2><svg id="staff" role="img" aria-label="Partition"></svg></section>
 
 <style>
+.kbin{position:relative}#roll{display:block;width:100%;height:300px;background:#120c12;border-radius:10px 10px 0 0}
+@media(max-width:700px){#roll{height:260px}#play.ws #roll{height:160px}}
 .kbw{overflow-x:auto;scroll-behavior:smooth;border-radius:8px}.kb{position:relative;height:160px;display:flex;user-select:none;-webkit-user-select:none;touch-action:pan-x}
 .wk{flex:1;background:#fffef9;border:1px solid #bdb2a4;border-radius:0 0 7px 7px;margin-right:-1px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:11px;color:#8a7d70;min-height:0}
 .bkk{position:absolute;top:0;height:62%;background:#1d1517;border-radius:0 0 5px 5px;z-index:2;padding:0;min-height:0}
@@ -174,7 +176,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .notes button.t{background:var(--acc);color:#04232a;border-color:var(--acc)}
 .notes button.h{background:var(--ok);color:#fff}.notes button.x{background:var(--bad);color:#fff}
 @media(max-width:420px){.sax{grid-template-columns:110px minmax(0,1fr)}.sax svg{width:110px;height:220px}}
-.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:12px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin-top:12px}.ctl button{font-size:15px}
 button{touch-action:manipulation}
 @media(max-width:700px){
  #pFing{position:sticky;bottom:0;z-index:5;margin:14px -16px 0;border-radius:18px 18px 0 0;border-bottom:0;padding:10px 8px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.18)}
@@ -233,7 +235,7 @@ const ALL=()=>SONGS.concat(IMP);
 const lvTxt=s=>s.imp?'Importé':LVN[s.l];
 const title=s=>s.t+(s.ex?' (extrait)':'');
 const INST={
- piano:{n:'Piano',lo:36,hi:84,fd:'Le clavier, avec les touches à jouer.',tips:['Garde les doigts arrondis, comme si tu tenais une balle.','Repère les groupes de 2 touches noires : le Do est toujours juste à gauche.','Travaille chaque main seule avant de les assembler.','Joue lentement d\'abord : la vitesse vient toute seule.']},
+ piano:{n:'Piano',lo:36,hi:84,fd:'Comme Simply Piano : les notes descendent vers les touches.',tips:['Garde les doigts arrondis, comme si tu tenais une balle.','Repère les groupes de 2 touches noires : le Do est toujours juste à gauche.','Travaille chaque main seule avant de les assembler.','Joue lentement d\'abord : la vitesse vient toute seule.']},
  guitare:{n:'Guitare',lo:52,hi:76,str:[64,59,55,50,45,40],sn:['Mi aigu','Si','Sol','Ré','La','Mi grave'],fd:'Le manche, avec la corde et la case.',tips:['Appuie juste derrière la frette, pas au milieu de la case.','Garde le pouce derrière le manche, pas par-dessus.','Si ça frise, appuie un peu plus fort ou rapproche-toi de la frette.']},
  violon:{n:'Violon',lo:55,hi:83,str:[76,69,62,55],sn:['Mi','La','Ré','Sol'],fd:'La touche, avec la corde et le doigt.',tips:['Garde l\'archet droit, parallèle au chevalet.','Pose le bout des doigts, bien arrondis, pour ne pas toucher la corde voisine.','Écoute chaque note : au violon, la justesse se règle à l\'oreille.']},
  saxo:{n:'Saxo',lo:51,hi:76,fd:'Les clés à boucher sur le sax alto.',tips:['Souffle de façon régulière, avec le ventre, pas avec les joues.','Bouche bien les trous avec le plat des doigts.','Pour les notes avec la clé d\'octave, ne change pas ta façon de souffler.']}
@@ -287,7 +289,7 @@ function home(){$('tabs').innerHTML=Object.entries(INST).map(([k,v])=>`<button d
  const row=(s,i)=>`<li><button data-s="${i}"><span class="num">${i+1}</span><span><b>${title(s)}</b><span class="small">${s.c}${isPiano()?' · deux mains':''}</span><span class="recs">${['easy','mid','pro'].map(l=>{const r=best[inst+'-'+s.id+'-'+l];return`<span class="${r!=null?'on':''}">${LVL[l][0]} ${r!=null?r+' %':'–'}</span>`}).join('')}</span></span><span class="lv lv${s.l}">${lvTxt(s)}</span></button>${s.imp?`<button class="del" data-del="${i-SONGS.length}" aria-label="Supprimer ${s.t}">×</button>`:''}</li>`;
  $('pl').innerHTML=SONGS.map(row).join('');$('pl2').innerHTML=IMP.map((s,j)=>row(s,SONGS.length+j)).join('')}
 function setup(){const s=ALL()[song];$('st').textContent=title(s);$('ss').textContent=`${s.c} · ${lvTxt(s)} · ${INST[inst].n}`;$('fdesc').textContent=INST[inst].fd;
- $('handsSec').hidden=!isPiano();
+ $('handsSec').hidden=!isPiano();$('disp').querySelector('[data-d=fing] b').textContent=isPiano()?'Notes qui tombent':'Doigté';$('bdesc').textContent=isPiano()?'La partition, avec les notes qui tombent en dessous.':'La partition, avec le doigté en dessous.';
  $('hands').querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===hands));
  $('disp').querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===disp));
  $('lvl').querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lvl));
@@ -295,10 +297,10 @@ function setup(){const s=ALL()[song];$('st').textContent=title(s);$('ss').textCo
 
 /* jeu */
 function load(){stopAll();const s=ALL()[song];steps=build();idx=0;got=new Set();errs=0;hits=0;missed={};errAt=0;t0=0;done=false;combo=0;$('res').hidden=true;
- $('pt').textContent=title(s);$('pc').innerHTML=`<span>${INST[inst].n}</span>${isPiano()?`<span>${HANDS[hands]}</span>`:''}<span>${DISP[disp]}</span><span>${LVL[lvl]}${lvl==='pro'?' · '+bpm+' bpm':''}</span>`;
- $('pStaff').hidden=!hasStaff();$('next').hidden=lvl!=='easy';
+ $('pt').textContent=title(s);$('pc').innerHTML=`<span>${INST[inst].n}</span>${isPiano()?`<span>${HANDS[hands]}</span>`:''}<span>${isPiano()?{staff:'Partition',fing:'Notes qui tombent',both:'Partition + notes'}[disp]:DISP[disp]}</span><span>${LVL[lvl]}${lvl==='pro'?' · '+bpm+' bpm':''}</span>`;
+ $('pStaff').hidden=!hasStaff();$('play').classList.toggle('ws',hasStaff());$('next').hidden=lvl!=='easy';
  $('ctl').innerHTML=lvl==='pro'?('<button id="start" class="main">Démarrer</button><button id="listen">Écouter</button>'):('<button id="listen" class="main">Écouter</button><button id="restart">Recommencer</button>');
- $('ctl').innerHTML+='<button id="mic" aria-pressed="'+micOn+'">Micro</button>'+(navigator.requestMIDIAccess?'<button id="midi" aria-pressed="'+midiOn+'">Clavier USB</button>':'');
+ $('ctl').innerHTML+='<button id="mic" aria-pressed="'+micOn+'">Micro</button>'+(navigator.requestMIDIAccess?'<button id="midi" aria-pressed="'+midiOn+'">USB</button>':'');
  msg(lvl==='pro'?'Appuie sur Démarrer : 4 temps de décompte, puis joue en rythme.':grand()&&hands==='both'?'Quand deux touches sont en couleur, appuie sur les deux.':micOn?'Joue la note sur ton instrument.':'Touche l\'instrument pour jouer.');
  view();stage()}
 function msg(t,c){const e=$('msg');e.className='msg'+(c?' '+c:'');e.textContent=t}
@@ -314,11 +316,11 @@ function stage(){if(!running)$('bar').style.width=(idx/steps.length*100)+'%';con
   $('next').innerHTML=steps.slice(idx,idx+8).map(x=>`<span>${[...x.n].sort((a,b)=>b.m-a.m).map(e=>label(e.m)).join('+')}</span>`).join('')}
  mark();staff()}
 
-function view(){const I=INST[inst],v=$('view');$('fh').textContent=hasFing()?'Doigté · '+I.n:'Ton '+I.n.toLowerCase()+' (pour jouer à l\'écran)';
+function view(){const I=INST[inst],v=$('view');$('fh').textContent=hasFing()?(isPiano()?'Notes qui tombent':'Doigté · '+I.n):'Ton '+I.n.toLowerCase()+' (pour jouer à l\'écran)';
  const all=steps.flatMap(s=>s.n.map(e=>e.m)),lo=Math.min(...all),hi=Math.max(...all);
  if(isPiano()){const W=[],B=[];let a=Math.max(I.lo,Math.floor(lo/12)*12),z=Math.min(I.hi,(Math.floor(hi/12)+1)*12);if(z-a<24)z=Math.min(I.hi,a+24);for(let m=a;m<=z;m++)([1,3,6,8,10].includes(m%12)?B:W).push(m);const bw=62/W.length;
-  v.innerHTML=`<div class="kbw" id="kbw"><div class="kb" style="min-width:${W.length>15?W.length*30+'px':'0'}">${W.map(m=>`<button class="wk" data-m="${m}" aria-label="${nm(m)}${oc(m)}">${m%12===0?'Do'+oc(m):''}</button>`).join('')}${B.map(m=>{const w=W.filter(x=>x<m).length;return`<button class="bkk" data-m="${m}" aria-label="${nm(m)}${oc(m)}" style="left:${w/W.length*100-bw/2}%;width:${bw}%"></button>`}).join('')}</div></div>${hands==='both'?'<div class="legend"><span><i style="background:var(--acc)"></i>main droite</span><span><i style="background:var(--lh)"></i>main gauche</span></div>':''}`;
-  $('vnote').textContent=W.length>15?'Le clavier défile tout seul vers les notes à jouer.':'Le clavier montre seulement les octaves du morceau.'}
+  v.innerHTML=`<div class="kbw" id="kbw"><div class="kbin" style="min-width:${W.length>15?W.length*30+'px':'0'}">${hasFing()?'<canvas id="roll" aria-label="Notes qui tombent"></canvas>':''}<div class="kb">${W.map(m=>`<button class="wk" data-m="${m}" aria-label="${nm(m)}${oc(m)}">${m%12===0?'Do'+oc(m):''}</button>`).join('')}${B.map(m=>{const w=W.filter(x=>x<m).length;return`<button class="bkk" data-m="${m}" aria-label="${nm(m)}${oc(m)}" style="left:${w/W.length*100-bw/2}%;width:${bw}%"></button>`}).join('')}</div></div></div>${hands==='both'?'<div class="legend"><span><i style="background:var(--acc)"></i>main droite</span><span><i style="background:var(--lh)"></i>main gauche</span></div>':''}`;
+  requestAnimationFrame(rollLoop);$('vnote').textContent=W.length>15?'Le clavier défile tout seul vers les notes à jouer.':'Le clavier montre seulement les octaves du morceau.'}
  else if(inst==='saxo'){const ns=[];for(let m=lo;m<=hi;m++)ns.push(m);
   v.innerHTML=`<div class="sax"><svg id="fsvg" viewBox="0 0 100 200" role="img" aria-label="Doigté"></svg><div><div class="notes">${ns.map(m=>`<button data-m="${m}">${label(m)}</button>`).join('')}</div><p class="small">Les clés à boucher sont en bleu. Notes écrites pour sax alto : un Do écrit sonne Mi bémol.</p></div></div>`;
   $('vnote').textContent=''}
@@ -418,9 +420,30 @@ function finish(){done=true;running=false;cancelAnimationFrame(raf2);$('bar').st
  p+='Conseil : '+I.tips[Math.floor(Math.random()*I.tips.length)];if(rec)p+=' Nouveau record !';
  $('prof').innerHTML=p;$('res').hidden=false;const b=$('start');if(b)b.textContent='Démarrer';$('res').scrollIntoView({behavior:'smooth',block:'nearest'})}
 
-let playing=null;
+let playing=null,rollPos=0,rollRaf=0,lsT=0,lsFrom=0,lsBeat=1;
+/* notes qui tombent, façon Simply Piano / Synthesia */
+function rollLoop(){cancelAnimationFrame(rollRaf);const cv=$('roll');if(!cv)return;rollPos=steps[idx]?steps[idx].t-2:0;
+ const draw=()=>{if($('play').hidden||!cv.isConnected)return;const kb=cv.nextElementSibling,W=kb.offsetWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
+  if(!W||!H){rollRaf=requestAnimationFrame(draw);return}
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const tgt=running?(performance.now()-tS)/1000/(60/bpm):playing?lsFrom+(performance.now()-lsT)/1000/lsBeat:(steps[idx]?steps[idx].t:total);
+  rollPos=(running||playing)?tgt:rollPos+(tgt-rollPos)*.16;const pxb=Math.max(55,H/4.5);
+  const keys={};kb.querySelectorAll('[data-m]').forEach(k=>keys[k.dataset.m]={x:k.offsetLeft,w:k.offsetWidth,b:k.classList.contains('bkk')});
+  x.fillStyle='#120c12';x.fillRect(0,0,W,H);
+  for(const m in keys){const k=keys[m];if(k.b){x.fillStyle='rgba(255,255,255,.035)';x.fillRect(k.x,0,k.w,H)}if(m%12===0){x.fillStyle='rgba(255,255,255,.13)';x.fillRect(k.x,0,1,H)}}
+  for(let b=Math.floor(rollPos);b<rollPos+H/pxb+1;b++){const y=H-(b-rollPos)*pxb;x.fillStyle=b%4===0?'rgba(255,255,255,.11)':'rgba(255,255,255,.04)';x.fillRect(0,y,W,1)}
+  steps.forEach((st,i)=>st.n.forEach(e=>{const k=keys[e.m];if(!k)return;const yb=H-(e.t-rollPos)*pxb,yt=yb-e.d*pxb+3;if(yb<0||yt>H)return;
+   const past=i<idx||done,cur=i===idx&&!done,hit=cur&&got.has(e.m),lh=e.h==='L'&&isPiano()&&hands==='both';
+   const col=hit?'31,157,85':lh?'242,163,58':'20,184,204',pad=k.b?1:3,h=Math.max(6,yb-yt);
+   x.fillStyle=`rgba(${col},${past?.22:cur?1:.78})`;x.beginPath();x.roundRect?x.roundRect(k.x+pad,yt,k.w-pad*2,h,5):x.rect(k.x+pad,yt,k.w-pad*2,h);x.fill();
+   if(cur){x.strokeStyle='#fff';x.lineWidth=2;x.stroke();x.shadowColor=`rgb(${col})`;x.shadowBlur=14;x.fill();x.shadowBlur=0}
+   if(lvl==='easy'&&!past&&k.w>=(k.b?26:16)&&h>18){x.fillStyle='rgba(0,0,0,.72)';x.font='700 11px Figtree,sans-serif';x.textAlign='center';x.fillText(nm(e.m),k.x+k.w/2,yb-6)}}));
+  const g=x.createLinearGradient(0,H-30,0,H);g.addColorStop(0,'rgba(20,184,204,0)');g.addColorStop(1,'rgba(20,184,204,.25)');x.fillStyle=g;x.fillRect(0,H-30,W,30);
+  x.fillStyle='rgba(255,255,255,.6)';x.fillRect(0,H-2,W,2);
+  rollRaf=requestAnimationFrame(draw)};draw()}
 function listen(){if(running)return;if(playing){clearTimeout(playing);playing=null;$('listen').textContent='Écouter';stage();return}
- ac();const beat=60/(lvl==='pro'?bpm:90),from=done?0:idx,t0s=steps[from]?steps[from].t:0;const seq=steps.slice(from);
+ ac();const beat=60/(lvl==='pro'?bpm:90),from=done?0:idx,t0s=steps[from]?steps[from].t:0;const seq=steps.slice(from);lsT=performance.now();lsFrom=t0s;lsBeat=beat;
  seq.forEach(st=>st.n.forEach(e=>play(e.m,e.d*beat*.9,(st.t-t0s)*beat)));$('listen').textContent='Stop';let k=0;
  const step=()=>{if(k>=seq.length){playing=null;$('listen').textContent='Écouter';stage();return}seq[k].n.forEach(e=>flash(e.m,e.h==='L'&&isPiano()?'tl':'t'));k++;playing=setTimeout(step,((seq[k]?seq[k].t:seq[k-1].t+seq[k-1].d)-seq[k-1].t)*beat*1000)};step()}
 
@@ -428,11 +451,11 @@ function listen(){if(running)return;if(playing){clearTimeout(playing);playing=nu
 let stream,an,buf,raf,last=null,cand=null,cnt=0,quiet=0;
 function acf(b,sr){let rms=0;for(const x of b)rms+=x*x;rms=Math.sqrt(rms/b.length);if(rms<.012)return-1;
  let r1=0,r2=b.length-1;for(let i=0;i<b.length/2;i++)if(Math.abs(b[i])<.2){r1=i;break}for(let i=1;i<b.length/2;i++)if(Math.abs(b[b.length-i])<.2){r2=b.length-i;break}
- const s=b.slice(r1,r2),n=s.length,c=new Float32Array(n);for(let i=0;i<n;i++)for(let j=0;j<n-i;j++)c[i]+=s[j]*s[j+i];
- let d=0;while(d<n-1&&c[d]>c[d+1])d++;let mv=-1,mp=-1;for(let i=d;i<n;i++)if(c[i]>mv){mv=c[i];mp=i}if(mp<1||mp>=n-1)return-1;
+ const s=b.slice(r1,r2),n=s.length,L=Math.min(n,Math.ceil(sr/50)),c=new Float32Array(L);for(let i=0;i<L;i++){let v=0;for(let j=0;j<n-i;j++)v+=s[j]*s[j+i];c[i]=v}
+ let d=0;while(d<L-1&&c[d]>c[d+1])d++;let mv=-1,mp=-1;for(let i=d;i<L;i++)if(c[i]>mv){mv=c[i];mp=i}if(mp<1||mp>=L-1)return-1;
  const x1=c[mp-1],x2=c[mp],x3=c[mp+1],a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;return sr/(a?mp-bb/(2*a):mp)}
 function loop(){an.getFloatTimeDomainData(buf);const f=acf(buf,AC.sampleRate);
- if(f<0||f>2000){if(++quiet>3)last=null;cand=null;cnt=0}else{quiet=0;const m=Math.round(69+12*Math.log2(f/440));if(m===cand)cnt++;else{cand=m;cnt=1}if(cnt===4&&m!==last){last=m;submit(m,true)}}
+ if(f<0||f>2000){if(++quiet>3)last=null;cand=null;cnt=0}else{quiet=0;const m=Math.round(69+12*Math.log2(f/440));if(m===cand)cnt++;else{cand=m;cnt=1}if(cnt===3&&m!==last){last=m;submit(m,true)}}
  raf=requestAnimationFrame(loop)}
 async function mic(){const b=$('mic');if(micOn){micOn=false;cancelAnimationFrame(raf);stream&&stream.getTracks().forEach(t=>t.stop());b.setAttribute('aria-pressed','false');msg('Micro coupé. Touche l\'instrument pour jouer.');return}
  try{ac();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});const src=AC.createMediaStreamSource(stream);an=AC.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);src.connect(an);micOn=true;b.setAttribute('aria-pressed','true');msg('Je t\'écoute : joue sur ton instrument.');loop()}
