@@ -1,0 +1,17 @@
+Solo : crédits des partitions
+
+Compositions « Styles modernes » (Néons, Lo-fi de minuit, Pulsation, Riff de garage,
+Blues du lundi, Reggae au soleil, Bossa du port, Générique héroïque) : compositions
+originales écrites pour Solo, libres de droits.
+
+Partitions complètes :
+- Mozart, Marche turque (Sonate K. 331, 3e mouvement) ; Scott Joplin, The Entertainer ;
+  Edvard Grieg, Au matin (Peer Gynt, transcription pour piano) ; Johann Pachelbel, Canon en ré.
+  Éditions numériques de Craig Stuart Sapp (KernScores / Humdrum), licence Creative Commons
+  BY-NC-SA 4.0 : https://creativecommons.org/licenses/by-nc-sa/4.0/
+  Ces données converties restent sous la même licence : usage non commercial uniquement.
+- Beethoven, Lettre à Élise (WoO 59) ; Mozart, Petite musique de nuit (K. 525, 1er mouvement,
+  1er violon et violoncelle) : Mutopia Project, domaine public.
+
+Échantillons de piano : Salamander Grand Piano V2, Alexander Holm, CC BY 3.0.
+Polices : Unbounded, Lexend, Noto Music (SIL Open Font License).
