@@ -104,11 +104,11 @@
                 stroke-linejoin="round"
               />
             </svg>
-            Importer un fichier MIDI
-            <input type="file" id="file" accept=".mid,.midi,audio/midi" hidden />
+            Importer une partition
+            <input type="file" id="file" hidden />
           </label>
           <!-- prettier-ignore -->
-          <p class="small" id="impmsg">Pour une partition complète, télécharge son fichier MIDI puis importe-le ici. Des milliers d'œuvres libres sont gratuites sur <a href="https://www.mutopiaproject.org" style="color:inherit">mutopiaproject.org</a>.</p>
+          <p class="small" id="impmsg">Fichier MIDI ou MusicXML : Solo le transforme en morceau à deux mains. Depuis MuseScore : Fichier, Exporter, MusicXML. Des milliers d'œuvres libres sont sur <a href="https://www.mutopiaproject.org" style="color:inherit">mutopiaproject.org</a>. Un PDF ou une photo ne se lit pas directement : convertis-le d'abord en MusicXML avec <a href="https://audiveris.github.io/audiveris/" style="color:inherit">Audiveris</a>, gratuit sur ordinateur.</p>
           <ul class="pl" id="pl2"></ul>
         </div>
         <div id="tabTools">
@@ -601,7 +601,7 @@
     <script src="js/mic.js"></script>
     <script src="js/poly.js"></script>
     <script src="js/voice.js"></script>
-    <script src="js/midi.js"></script>
+    <script src="js/import.js"></script>
     <script src="js/quiz.js"></script>
     <script src="js/tools.js"></script>
     <script src="js/progress.js"></script>

@@ -36,7 +36,7 @@ js/                 scripts chargés dans cet ordre, ils partagent la même port
   mic.js            micro (YIN, Basic Pitch) et clavier USB (MIDI)
   poly.js           écoute du piano à deux mains : harmoniques et partition
   voice.js          chant : courbe de la voix
-  midi.js           import de fichiers MIDI
+  import.js         import de partitions : MIDI et MusicXML
   quiz.js           quiz de théorie et de solfège
   tools.js          accordeur, métronome, réglages, plein écran, mode paysage
   progress.js       XP, série, étoiles, notes faibles, révisions, badges, pas à pas

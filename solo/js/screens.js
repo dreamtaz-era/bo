@@ -111,7 +111,7 @@ function home() {
   let rec = SONGS.findIndex(s => s.l === 1 && !s.bonus && !s.mod && songStars(s) < 2);
   const row = (s, i) => {
     const st = songStars(s);
-    return `<li class="l${s.imp ? 0 : s.l}"><button class="song" data-s="${i}"><span class="badge">${i + 1}</span><span><b>${title(s)}${i === rec ? '<span class="tagn">Suivant</span>' : ''}</b><span class="meta">${s.c} · ${LVN[s.imp ? 0 : s.l]}</span></span><span class="stars" aria-label="${Math.max(0, st)} étoiles sur 3">${[1, 2, 3].map(n => STAR(st >= n)).join('')}</span></button>${s.imp ? `<button class="del" data-del="${i - SONGS.length}" aria-label="Supprimer ${s.t}">×</button>` : ''}</li>`;
+    return `<li class="l${s.l}"><button class="song" data-s="${i}"><span class="badge">${i + 1}</span><span><b>${title(s)}${i === rec ? '<span class="tagn">Suivant</span>' : ''}</b><span class="meta">${s.c} · ${LVN[s.l]}</span></span><span class="stars" aria-label="${Math.max(0, st)} étoiles sur 3">${[1, 2, 3].map(n => STAR(st >= n)).join('')}</span></button>${s.imp ? `<button class="del" data-del="${i - SONGS.length}" aria-label="Supprimer ${s.t}">×</button>` : ''}</li>`;
   };
   const group = (h, rows) => (rows ? `<li class="lvh">${h}</li>` + rows : '');
   $('pl').innerHTML =

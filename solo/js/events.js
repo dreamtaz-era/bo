@@ -231,20 +231,28 @@ $('view').addEventListener('pointerdown', e => {
   submit(m, false);
 });
 
-/* import d'un fichier MIDI */
+/* import d'une partition (MIDI ou MusicXML) */
 $('file').addEventListener('change', async e => {
   const f = e.target.files[0];
   if (!f) return;
   const out = $('impmsg');
+  out.textContent = 'Lecture de la partition…';
   try {
-    const ev = readMidi(await f.arrayBuffer());
-    const name = f.name.replace(/\.midi?$/i, '').replace(/[_-]+/g, ' ');
-    IMP.push({ id: 'imp' + Date.now(), t: name, c: 'Partition importée', l: 2, imp: 1, ev });
-    saveImp();
+    const s = await readScore(f);
+    IMP.push(s);
+    if (!saveImp()) {
+      IMP.pop();
+      throw new Error(
+        'plus de place dans la mémoire du téléphone : supprime une partition importée'
+      );
+    }
     home();
-    out.textContent = `« ${name} » est ajouté : ${ev.length} notes.`;
+    const ms = (s.bars || []).length;
+    out.textContent = `« ${s.t} » est ajouté : ${s.ev.length} notes${s.nh > 1 ? ', main droite et main gauche' : ''}${ms ? ', ' + ms + ' mesures à ' + s.ts : ''}.`;
   } catch (err) {
-    out.textContent = 'Impossible de lire ce fichier : ' + err.message + '.';
+    out.textContent = err.own
+      ? err.message
+      : 'Impossible de lire ce fichier : ' + err.message + '.';
   }
   e.target.value = '';
 });
