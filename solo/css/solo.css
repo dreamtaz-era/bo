@@ -2068,6 +2068,25 @@ h3,
 .impb {
   color: var(--spot);
 }
+.hfbox {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 14px;
+}
+.hfbox[hidden] {
+  display: none;
+}
+.hfbox input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* 16 px au moins : l'iPhone ne zoome pas sur le champ */
+}
 .sec {
   font-size: 18px;
 }

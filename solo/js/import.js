@@ -1,8 +1,8 @@
 /* Solo — Import de partitions.
    Un fichier MIDI (.mid) ou MusicXML (.musicxml, .xml, .mxl : l'export de MuseScore, Finale,
    Sibelius, Dorico…) devient un morceau jouable : notes en temps (une noire = 1), main droite et
-   main gauche, mesures, levée. Une photo ou un PDF ne contient pas les notes elles-mêmes : il
-   faut d'abord le convertir en MusicXML (Audiveris, gratuit sur ordinateur). */
+   main gauche, mesures, levée. Une image ou un PDF de partition imprimée est d'abord lu par un
+   modèle d'IA gratuit en ligne (voir readImage). */
 
 /* enregistre les partitions importées ; faux si la mémoire du navigateur est pleine */
 function saveImp() {
@@ -14,8 +14,9 @@ function saveImp() {
   }
 }
 
-/* lit un fichier, quel que soit son format, et renvoie le morceau prêt à jouer */
-async function readScore(file) {
+/* lit un fichier, quel que soit son format, et renvoie le morceau prêt à jouer ;
+   step(texte) affiche où on en est */
+async function readScore(file, step = () => {}) {
   const buf = await file.arrayBuffer(),
     b = new Uint8Array(buf, 0, Math.min(4, buf.byteLength)),
     head = String.fromCharCode(...b),
@@ -24,24 +25,85 @@ async function readScore(file) {
       .replace(/[_-]+/g, ' ')
       .trim();
   let raw;
+  let omr = false;
   if (head === 'MThd') raw = readMidi(buf);
   else if (head === 'PK\u0003\u0004') raw = readXml(await unzipXml(buf));
-  else {
-    if (/^(%PDF|\x89PNG|\xFF\xD8)/.test(head)) {
-      // une image de partition : les notes n'y sont que dessinées
-      const e = new Error(
-        (head[0] === '%' ? 'Ce PDF' : 'Cette image') +
-          " ne contient que le dessin des notes, Solo ne peut pas le lire directement. Convertis-le d'abord en MusicXML avec Audiveris (gratuit, sur ordinateur), puis importe le fichier obtenu."
-      );
-      e.own = 1;
-      throw e;
-    }
+  else if (/^(%PDF|\x89PNG|\xFF\xD8|RIFF)/.test(head) || /^image\//.test(file.type)) {
+    raw = await readImage(file, head[0] === '%' ? 'application/pdf' : file.type, step);
+    omr = true;
+  } else {
     const txt = new TextDecoder().decode(buf);
     if (!/<score-(partwise|timewise)/.test(txt))
       throw new Error("ce n'est ni un fichier MIDI ni un fichier MusicXML");
     raw = readXml(txt);
   }
-  return toPiece(raw, base);
+  const s = toPiece(raw, base);
+  if (omr) s.omr = 1;
+  return s;
+}
+
+/* ---------- image ou PDF : lecture par un modèle d'IA gratuit ---------- */
+/* LEGATO (modèle de recherche, licence MIT, en démonstration gratuite sur Hugging Face) lit une
+   partition imprimée (photo, image, PDF de 3 pages au plus) et l'écrit en ABC, que le même service
+   convertit en MusicXML. L'image part sur les serveurs de Hugging Face. Sans compte, le calcul
+   gratuit est vite épuisé ; une clé d'un compte gratuit en donne davantage. */
+const OMR = {
+  space: 'guangyangmusic/legato-demo',
+  lib: 'https://cdn.jsdelivr.net/npm/@gradio/client@2.9.0/dist/index.min.js',
+};
+async function readImage(file, type, step) {
+  step('Envoi de la partition…');
+  let app, abc;
+  try {
+    const { Client, handle_file } = await import(OMR.lib),
+      tok = localStorage.getItem('solo-hf');
+    app = await Client.connect(OMR.space, tok ? { hf_token: tok } : {});
+    step("L'IA lit les notes… (30 s à 2 min, garde l'appli ouverte)");
+    abc = (await app.predict('/run_legato', [handle_file(await prepImage(file, type))])).data[0];
+    if (!abc || !abc.trim()) throw new Error('aucune note');
+    step('Mise en forme…');
+    const f = (await app.predict('/abc_to_musicxml_file', [abc])).data[0];
+    return readXml(await fetch(f.url).then(r => r.text()));
+  } catch (e) {
+    throw omrErr(e);
+  }
+}
+/* une image trop lourde, ou dans un format que le service ne prend pas (HEIC de l'iPhone…),
+   est redessinée en JPEG de 2400 points au plus */
+async function prepImage(file, type) {
+  const ext = {
+    'application/pdf': 'pdf',
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/webp': 'webp',
+  }[type];
+  if (ext === 'pdf' || (ext && file.size < 3e6))
+    return new File([file], 'partition.' + ext, { type });
+  const bmp = await createImageBitmap(file),
+    k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height)),
+    c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+  return new File([b], 'partition.jpg', { type: 'image/jpeg' });
+}
+/* erreurs du service, en clair */
+function omrErr(e) {
+  const m = String((e && (e.message || e.title || e)) || ''),
+    out = new Error(
+      /ZeroGPU|quota|exceeded/i.test(m)
+        ? 'Le calcul gratuit sans compte est épuisé pour le moment. Avec un compte Hugging Face gratuit, tu en as bien plus : crée-le sur huggingface.co, puis Settings, Access Tokens, « Create new token » (type Read), et colle la clé ici.'
+        : /invalid file type/i.test(m)
+          ? "Ce format n'est pas accepté : choisis une image PNG ou JPEG, ou un PDF."
+          : /aucune note/.test(m)
+            ? "L'IA n'a trouvé aucune note : vérifie que c'est une partition imprimée, bien nette et droite."
+            : "Le service de lecture d'images ne répond pas (il est peut-être en veille ou hors ligne). Réessaie dans une minute."
+    );
+  out.own = 1;
+  out.quota = /ZeroGPU|quota|exceeded/i.test(m);
+  console.warn('Lecture d’image :', m);
+  return out;
 }
 
 /* ---------- MIDI ---------- */

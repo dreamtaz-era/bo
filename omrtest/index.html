@@ -13,6 +13,21 @@ const q = new URLSearchParams(location.search), ex = q.get('ex') || 'Mozart_Move
 try {
   const { Client, handle_file } = await import('https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js');
   log('client chargé ' + dt());
+  if (q.get('solo')) {
+    // le vrai chemin de Solo : readScore sur une image d'exemple
+    const img = await fetch('https://huggingface.co/spaces/guangyangmusic/legato-demo/resolve/main/examples/' + ex).then(r => r.blob());
+    try {
+      const s = await readScore(new File([img], ex, { type: 'image/png' }), t => log('étape : ' + t + ' ' + dt()));
+      const H = {}; s.ev.forEach(e => (H[e.h] = (H[e.h] || 0) + 1));
+      log('SOLO OK : « ' + s.t + ' » ' + s.ev.length + ' notes, mains ' + JSON.stringify(H) + ', ' + (s.bars || []).length + ' mesures ' + s.ts + ' ' + dt());
+      log(s.ev.slice(0, 40).map(e => e.m + e.h + '@' + e.t).join(' '), 1);
+      document.title = 'OK';
+    } catch (e) {
+      log('MESSAGE SOLO : ' + e.message + ' (quota=' + !!e.quota + ') ' + dt(), 1);
+      document.title = 'MESSAGE';
+    }
+    throw 0;
+  }
   if (q.get('abc')) {
     // conversion seule (sans GPU) : un petit morceau de piano à deux portées en ABC
     const abc = 'X:1\nT:Essai\nM:3/4\nL:1/8\nK:F\n%%score { 1 | 2 }\nV:1 clef=treble\nV:2 clef=bass\n[V:1] c2 A2 F2 | (G4 G2) | [ce]2 _B2 A2 |\n[V:2] F,,6 | C,6 | [F,A,]6 |\n';

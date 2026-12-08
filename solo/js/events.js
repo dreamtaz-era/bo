@@ -10,6 +10,22 @@ const ACTIONS = [
   /* accueil, instruments, partitions importées */
   ['i', t => ((inst = t.dataset.i), save(), home())],
   ['del', t => (IMP.splice(+t.dataset.del, 1), saveImp(), home())],
+  [
+    '#hfsave',
+    () => {
+      // clé d'un compte Hugging Face gratuit : gardée sur le téléphone, envoyée seulement à Hugging Face
+      const v = $('hftok').value.trim(),
+        msg = $('impmsg');
+      if (v && !/^hf_\w{20,}$/.test(v))
+        return (msg.textContent =
+          'Cette clé ne ressemble pas à une clé Hugging Face : elle commence par hf_.');
+      if (v) localStorage.setItem('solo-hf', v);
+      else localStorage.removeItem('solo-hf');
+      $('hftok').value = '';
+      $('hfbox').hidden = true;
+      msg.textContent = v ? 'Clé enregistrée. Importe de nouveau ton image.' : 'Clé effacée.';
+    },
+  ],
   /* apprendre pas à pas, séance du jour */
   ['stage', t => stageStart(t.dataset.stage)],
   ['#planb', () => planView()],
@@ -231,14 +247,14 @@ $('view').addEventListener('pointerdown', e => {
   submit(m, false);
 });
 
-/* import d'une partition (MIDI ou MusicXML) */
+/* import d'une partition : image, PDF, MIDI ou MusicXML */
 $('file').addEventListener('change', async e => {
   const f = e.target.files[0];
   if (!f) return;
   const out = $('impmsg');
   out.textContent = 'Lecture de la partition…';
   try {
-    const s = await readScore(f);
+    const s = await readScore(f, t => (out.textContent = t));
     IMP.push(s);
     if (!saveImp()) {
       IMP.pop();
@@ -247,12 +263,18 @@ $('file').addEventListener('change', async e => {
       );
     }
     home();
+    $('hfbox').hidden = true;
     const ms = (s.bars || []).length;
-    out.textContent = `« ${s.t} » est ajouté : ${s.ev.length} notes${s.nh > 1 ? ', main droite et main gauche' : ''}${ms ? ', ' + ms + ' mesures à ' + s.ts : ''}.`;
+    out.textContent =
+      `« ${s.t} » est ajouté : ${s.ev.length} notes${s.nh > 1 ? ', main droite et main gauche' : ''}${ms ? ', ' + ms + ' mesures à ' + s.ts : ''}.` +
+      (s.omr
+        ? " Lu sur une image : écoute-le une fois, l'IA peut se tromper sur quelques notes."
+        : '');
   } catch (err) {
     out.textContent = err.own
       ? err.message
       : 'Impossible de lire ce fichier : ' + err.message + '.';
+    $('hfbox').hidden = !err.quota;
   }
   e.target.value = '';
 });

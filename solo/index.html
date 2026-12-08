@@ -108,7 +108,19 @@
             <input type="file" id="file" hidden />
           </label>
           <!-- prettier-ignore -->
-          <p class="small" id="impmsg">Fichier MIDI ou MusicXML : Solo le transforme en morceau à deux mains. Depuis MuseScore : Fichier, Exporter, MusicXML. Des milliers d'œuvres libres sont sur <a href="https://www.mutopiaproject.org" style="color:inherit">mutopiaproject.org</a>. Un PDF ou une photo ne se lit pas directement : convertis-le d'abord en MusicXML avec <a href="https://audiveris.github.io/audiveris/" style="color:inherit">Audiveris</a>, gratuit sur ordinateur.</p>
+          <p class="small" id="impmsg">Image, PDF, fichier MIDI ou MusicXML : Solo le transforme en morceau à deux mains. Les images et PDF (partitions imprimées, 3 pages au plus) sont lus par une IA gratuite en ligne, sur les serveurs de Hugging Face. Des milliers d'œuvres libres sont sur <a href="https://www.mutopiaproject.org" style="color:inherit">mutopiaproject.org</a>.</p>
+          <div class="hfbox" id="hfbox" hidden>
+            <input
+              id="hftok"
+              type="password"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="hf_…"
+              aria-label="Clé Hugging Face"
+            />
+            <button class="btn primary" id="hfsave">Enregistrer</button>
+          </div>
           <ul class="pl" id="pl2"></ul>
         </div>
         <div id="tabTools">
