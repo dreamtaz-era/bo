@@ -191,7 +191,9 @@ const ACTIONS = [
   [
     '#spd',
     t => {
-      SPD = SPD === 1 ? 0.75 : SPD === 0.75 ? 0.5 : 1;
+      // vitesse d'écoute : plus lent pour apprendre, plus rapide pour entendre le vrai tempo
+      const V = [1, 0.75, 0.5, 1.25, 1.5];
+      SPD = V[(V.indexOf(SPD) + 1) % V.length];
       t.textContent = '×' + String(SPD).replace('.', ',');
     },
   ],

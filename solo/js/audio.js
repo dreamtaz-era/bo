@@ -299,7 +299,8 @@ function listen() {
     return;
   }
   ac();
-  const beat = 60 / (lvl === 'pro' ? bpm : 90 * SPD),
+  // écoute : au tempo écrit sur la partition importée s'il est connu, sinon à 90 à la noire
+  const beat = 60 / (lvl === 'pro' ? bpm : (ALL()[song].bpm || 90) * SPD),
     from = done ? 0 : idx,
     t0s = steps[from] ? steps[from].t : 0;
   const seq = steps.slice(from);

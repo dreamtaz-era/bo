@@ -158,6 +158,8 @@ function readMidi(buf) {
           l = vlq(),
           q = p;
         if (ty === 0x58 && l >= 2) meters.push({ t, n: d.getUint8(q), dd: 2 ** d.getUint8(q + 1) });
+        else if (ty === 0x51 && l === 3 && !out.bpm)
+          out.bpm = 6e7 / ((d.getUint8(q) << 16) | (d.getUint8(q + 1) << 8) | d.getUint8(q + 2)); // tempo, à la noire
         else if (ty === 0x59 && l >= 1 && t === 0 && d.getInt8(q) < 0) out.flats = true; // armure en bémols
         p = q + l;
         continue;
@@ -308,6 +310,18 @@ function readXml(txt) {
     };
   const out = { notes: [], ts: '', bars: [], title: '', composer: '' };
   out.title = (q(doc, 'movement-title') || q(doc, 'work-title') || {}).textContent || '';
+  // tempo : indication sonore (à la noire), sinon le métronome écrit (♩ = 144, ♩. = 60…)
+  const snd = q(doc, 'sound[tempo]'),
+    met = q(doc, 'metronome');
+  if (snd) out.bpm = parseFloat(snd.getAttribute('tempo'));
+  else if (met && q(met, 'per-minute')) {
+    const u =
+      { whole: 4, half: 2, quarter: 1, eighth: 0.5, '16th': 0.25 }[
+        (q(met, 'beat-unit') || {}).textContent
+      ] || 1;
+    out.bpm =
+      parseFloat(q(met, 'per-minute').textContent) * u * (q(met, 'beat-unit-dot') ? 1.5 : 1);
+  }
   out.composer = (q(doc, 'creator[type="composer"]') || {}).textContent || '';
   const parts = [...doc.querySelectorAll('part')],
     info = parts.map(() => ({ staves: 1, clef: {}, notes: [], chords: [] }));
@@ -469,6 +483,7 @@ function toPiece(raw, base) {
     ts: raw.ts || '4/4',
     m,
     pk: bars.length && bars[0] > 0 ? bars[0] : 0,
+    bpm: raw.bpm > 0 ? Math.round(Math.min(240, Math.max(30, raw.bpm))) : undefined, // tempo d'écoute
     bars: bars.length ? bars : undefined,
     ev,
     nh: hands.size,
