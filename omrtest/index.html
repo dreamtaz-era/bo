@@ -17,7 +17,7 @@ try {
   log('image ' + ex + ' ' + img.size + ' octets ' + dt());
   const app = await Client.connect('guangyangmusic/legato-demo');
   log('connecté ' + dt());
-  const r = await app.predict('/run_legato', [handle_file(img)]);
+  const r = await app.predict('/run_legato', [handle_file(new File([img], ex, { type: img.type || 'image/png' }))]);
   const abc = r.data[0];
   log('ABC reçu (' + abc.length + ' car.) ' + dt());
   log(abc.slice(0, 600), 1);
